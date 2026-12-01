@@ -3297,7 +3297,7 @@
       root.hidden = false;
       document.body.style.overflow = "hidden";
       window.setTimeout(() => {
-        const focusable = card.querySelector("input, select, textarea, button");
+        const focusable = card.querySelector('input:not([type="hidden"]):not([type="checkbox"]), select, textarea, .modal-foot .btn.primary, button');
         if (focusable) focusable.focus();
       }, 30);
     }
