@@ -1507,6 +1507,7 @@
       display: flex;
       align-items: center;
       justify-content: flex-end;
+      flex-wrap: wrap;
       gap: 9px;
       padding: 16px 23px;
       border-top: 1px solid #e9ebe4;
@@ -3343,14 +3344,97 @@
             <div class="readonly-lock" style="margin-right:auto;">只读模式 · 不可修改</div>
             <button class="btn" onclick="closeModal()">关闭</button>
           ` : room.status === "occupied" ? `
+            <button class="btn" onclick="openEditRoomNoModal('${room.id}')">编辑房号</button>
             <button class="btn danger" onclick="openMoveOutModal('${room.id}')">办理搬走</button>
             <button class="btn" onclick="openMoveInModal('${room.id}', true)">编辑入住资料</button>
             <button class="btn" onclick="openBillForm('${room.id}', '${currentBill?.id || ""}')">${currentBill ? "编辑账单" : "录入账单"}</button>
           ` : `
+            <button class="btn" onclick="openEditRoomNoModal('${room.id}')">编辑房号</button>
             <button class="btn primary" onclick="openMoveInModal('${room.id}', false)">办理入住</button>
           `}
         </div>
       `, "wide");
+    }
+
+    function openEditRoomNoModal(roomId) {
+      if (!guardLandlord()) return;
+      const room = getRoom(roomId);
+      if (!room) return;
+      const building = buildingForRoom(room);
+      const relatedBills = state.bills.filter((bill) => bill.roomId === room.id);
+      openModal(`
+        <div class="modal-head">
+          <div>
+            <h2>编辑房间号</h2>
+            <p>${escapeHtml(building?.name || "")} · 当前房号 ${escapeHtml(room.roomNo)}</p>
+          </div>
+          <button class="icon-close" onclick="openRoomDetail('${room.id}')" aria-label="关闭">×</button>
+        </div>
+        <form onsubmit="saveRoomNo(event)">
+          <input type="hidden" name="roomId" value="${escapeHtml(room.id)}">
+          <div class="modal-body">
+            <div class="field">
+              <label>自定义房间号</label>
+              <input name="roomNo" value="${escapeHtml(room.roomNo)}" placeholder="例如：A-201、阁楼01、1202" maxlength="24" required>
+            </div>
+            <div class="form-alert normal">
+              房间号可以填写任意文字和符号；同一楼栋内不能出现重复房号。
+            </div>
+            ${relatedBills.length ? `
+              <div class="form-section">
+                <div class="data-action" style="align-items:flex-start;">
+                  <div>
+                    <strong>同步修正已有账单</strong>
+                    <span>该房间目前有 ${relatedBills.length} 张历史账单。勾选后，已有账单中的房号也会一并更新。</span>
+                  </div>
+                  <input name="syncBills" type="checkbox" checked>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+          <div class="modal-foot">
+            <button class="btn" type="button" onclick="openRoomDetail('${room.id}')">取消</button>
+            <button class="btn primary" type="submit">保存房号</button>
+          </div>
+        </form>
+      `, "narrow");
+    }
+
+    function saveRoomNo(event) {
+      event.preventDefault();
+      if (!guardLandlord()) return;
+      const form = event.target;
+      const room = getRoom(form.elements.roomId.value);
+      if (!room) return;
+      const oldRoomNo = room.roomNo;
+      const newRoomNo = String(form.elements.roomNo.value || "").trim();
+      if (!newRoomNo) {
+        toast("房间号不能为空。");
+        return;
+      }
+      const duplicate = state.rooms.some((item) =>
+        item.id !== room.id &&
+        item.buildingId === room.buildingId &&
+        item.roomNo.toLowerCase() === newRoomNo.toLowerCase()
+      );
+      if (duplicate) {
+        toast("同一楼栋内已经有这个房间号。");
+        return;
+      }
+      room.roomNo = newRoomNo;
+      if (form.elements.syncBills?.checked && oldRoomNo !== newRoomNo) {
+        state.bills.forEach((bill) => {
+          if (bill.roomId !== room.id) return;
+          bill.roomNo = newRoomNo;
+          if (bill.note) {
+            bill.note = bill.note.replaceAll(oldRoomNo, newRoomNo);
+          }
+        });
+      }
+      saveState();
+      closeModal();
+      renderView();
+      toast(`房间号已更新为 ${newRoomNo}。`);
     }
 
     function openMoveInModal(roomId, editMode = false) {
