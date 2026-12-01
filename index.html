@@ -1,0 +1,4560 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>安心收租 · 第一版</title>
+  <style>
+    :root {
+      --forest: #183f36;
+      --forest-2: #245448;
+      --forest-3: #e8f1eb;
+      --ink: #22352f;
+      --muted: #7d8984;
+      --muted-2: #9aa39f;
+      --paper: #f4f5ef;
+      --surface: #fffefa;
+      --line: #e5e6de;
+      --gold: #d8c69b;
+      --gold-soft: #f3eee0;
+      --warning: #b16b20;
+      --warning-soft: #fff3df;
+      --danger: #b64c42;
+      --danger-soft: #fff0ed;
+      --success: #287458;
+      --success-soft: #e7f4ec;
+      --shadow: 0 20px 55px rgba(28, 57, 48, 0.09);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-width: 320px;
+      background: var(--paper);
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .mono {
+      font-family: "Arial", sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .portal {
+      position: relative;
+      min-height: 100vh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 7% 18%, rgba(216, 198, 155, 0.23), transparent 24%),
+        radial-gradient(circle at 92% 78%, rgba(111, 156, 134, 0.17), transparent 31%),
+        #f3f5ef;
+    }
+
+    .portal::before,
+    .portal::after {
+      content: "";
+      position: absolute;
+      border: 1px solid rgba(24, 63, 54, 0.08);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .portal::before {
+      top: -210px;
+      right: -150px;
+      width: 620px;
+      height: 620px;
+      box-shadow: 0 0 0 90px rgba(24, 63, 54, 0.018);
+    }
+
+    .portal::after {
+      bottom: -320px;
+      left: -210px;
+      width: 680px;
+      height: 680px;
+      box-shadow: 0 0 0 100px rgba(24, 63, 54, 0.018);
+    }
+
+    .portal-nav {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      width: min(1120px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 34px 0;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 52px;
+      height: 52px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 16px;
+      background: var(--gold);
+      color: var(--forest);
+      font-family: "STSong", "SimSun", serif;
+      font-size: 27px;
+      font-weight: 700;
+    }
+
+    .brand-copy strong {
+      display: block;
+      font-family: "STSong", "SimSun", serif;
+      font-size: 26px;
+      letter-spacing: 3px;
+      line-height: 1.1;
+    }
+
+    .brand-copy small {
+      display: block;
+      margin-top: 5px;
+      color: #8a958f;
+      font-size: 10px;
+      letter-spacing: 2.2px;
+    }
+
+    .version-tag {
+      padding: 8px 13px;
+      border: 1px solid rgba(24, 63, 54, 0.12);
+      border-radius: 999px;
+      color: #75827c;
+      font-size: 12px;
+    }
+
+    .portal-main {
+      position: relative;
+      z-index: 1;
+      width: min(1120px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 54px 0 86px;
+    }
+
+    .portal-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      color: var(--forest-2);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .portal-kicker::before {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: var(--forest-2);
+    }
+
+    .portal h1 {
+      max-width: 1020px;
+      margin: 0;
+      color: var(--forest);
+      font-family: "STSong", "SimSun", serif;
+      font-size: clamp(42px, 6vw, 70px);
+      font-weight: 700;
+      letter-spacing: -2px;
+      line-height: 1.18;
+    }
+
+    .portal-lead {
+      max-width: 660px;
+      margin: 22px 0 46px;
+      color: #6e7b75;
+      font-size: 17px;
+      line-height: 1.85;
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      max-width: 900px;
+    }
+
+    .role-card {
+      position: relative;
+      min-height: 258px;
+      padding: 32px;
+      overflow: hidden;
+      border: 1px solid rgba(24, 63, 54, 0.11);
+      border-radius: 25px;
+      background: rgba(255, 255, 255, 0.74);
+      box-shadow: 0 14px 44px rgba(29, 60, 51, 0.055);
+      color: var(--ink);
+      text-align: left;
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+
+    .role-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(24, 63, 54, 0.24);
+      box-shadow: 0 22px 55px rgba(29, 60, 51, 0.11);
+    }
+
+    .role-card.primary {
+      border-color: transparent;
+      background: var(--forest);
+      color: #fff;
+    }
+
+    .role-card-icon {
+      display: grid;
+      width: 52px;
+      height: 52px;
+      margin-bottom: 33px;
+      place-items: center;
+      border-radius: 16px;
+      background: rgba(24, 63, 54, 0.08);
+      color: var(--forest);
+    }
+
+    .role-card.primary .role-card-icon {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--gold);
+    }
+
+    .role-card-icon svg {
+      width: 25px;
+      height: 25px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .role-card h2 {
+      margin: 0 0 9px;
+      font-family: "STSong", "SimSun", serif;
+      font-size: 25px;
+      letter-spacing: 1px;
+    }
+
+    .role-card p {
+      margin: 0;
+      color: #7e8a84;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .role-card.primary p {
+      color: rgba(255, 255, 255, 0.58);
+    }
+
+    .role-enter {
+      position: absolute;
+      right: 28px;
+      bottom: 27px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--forest);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .role-card.primary .role-enter {
+      color: var(--gold);
+    }
+
+    .portal-footnote {
+      margin-top: 28px;
+      color: #969f9b;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 244px minmax(0, 1fr);
+      min-height: 100vh;
+      background: #f4f5f0;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      display: flex;
+      height: 100vh;
+      flex-direction: column;
+      padding: 28px 18px 22px;
+      overflow: auto;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.07), transparent 30%),
+        var(--forest);
+      color: #fff;
+    }
+
+    .sidebar .brand-lockup {
+      padding: 0 10px 31px;
+    }
+
+    .sidebar .brand-mark {
+      width: 45px;
+      height: 45px;
+      border-radius: 14px;
+      font-size: 23px;
+    }
+
+    .sidebar .brand-copy strong {
+      font-size: 22px;
+    }
+
+    .sidebar .brand-copy small {
+      color: rgba(255, 255, 255, 0.41);
+    }
+
+    .nav-label {
+      padding: 8px 13px 10px;
+      color: rgba(255, 255, 255, 0.34);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+
+    .nav {
+      display: grid;
+      gap: 5px;
+    }
+
+    .nav-item {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 13px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.62);
+      font-size: 14px;
+      text-align: left;
+      transition: background 150ms ease, color 150ms ease;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.055);
+      color: #fff;
+    }
+
+    .nav-item.active {
+      background: rgba(255, 255, 255, 0.11);
+      color: #fff;
+      font-weight: 650;
+    }
+
+    .nav-icon {
+      display: grid;
+      width: 21px;
+      height: 21px;
+      place-items: center;
+    }
+
+    .nav-icon svg {
+      width: 19px;
+      height: 19px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.75;
+    }
+
+    .sidebar-spacer {
+      flex: 1;
+    }
+
+    .storage-note {
+      margin: 18px 3px 0;
+      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.045);
+      color: rgba(255, 255, 255, 0.47);
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .storage-note strong {
+      display: block;
+      margin-bottom: 4px;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 12px;
+    }
+
+    .workspace {
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      height: 74px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      border-bottom: 1px solid #e3e5dd;
+      background: rgba(250, 251, 247, 0.88);
+      backdrop-filter: blur(14px);
+    }
+
+    .topbar-title {
+      color: #6f7c76;
+      font-size: 13px;
+    }
+
+    .topbar-title strong {
+      color: var(--ink);
+      font-weight: 650;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 13px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .role-badge.readonly {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .role-badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 0 4px rgba(40, 116, 88, 0.1);
+    }
+
+    .view {
+      width: min(1380px, 100%);
+      margin: 0 auto;
+      padding: 30px 32px 56px;
+    }
+
+    .role-notice {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding: 12px 15px;
+      border: 1px solid #edd5b4;
+      border-radius: 12px;
+      background: #fff8eb;
+      color: #8b622f;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 25px;
+    }
+
+    .page-head h1 {
+      margin: 0;
+      color: #1e332c;
+      font-family: "STSong", "SimSun", serif;
+      font-size: 31px;
+      letter-spacing: 1px;
+    }
+
+    .page-head p {
+      margin: 8px 0 0;
+      color: #84908a;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .page-actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border: 1px solid #dfe2da;
+      border-radius: 11px;
+      background: #fff;
+      color: #41514b;
+      font-size: 13px;
+      font-weight: 600;
+      transition: 150ms ease;
+    }
+
+    .btn:hover {
+      border-color: #cbd2ca;
+      background: #fafbf8;
+    }
+
+    .btn.primary {
+      border-color: var(--forest);
+      background: var(--forest);
+      color: #fff;
+    }
+
+    .btn.primary:hover {
+      background: #245145;
+    }
+
+    .btn.gold {
+      border-color: #d8c797;
+      background: #e6d7b1;
+      color: #4f4427;
+    }
+
+    .btn.danger {
+      border-color: #f0d0ca;
+      background: #fff8f6;
+      color: var(--danger);
+    }
+
+    .btn.small {
+      min-height: 32px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .btn.text {
+      min-height: auto;
+      padding: 4px 0;
+      border: 0;
+      background: transparent;
+      color: var(--forest-2);
+    }
+
+    .btn.text.danger {
+      background: transparent;
+      color: var(--danger);
+    }
+
+    .btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+
+    .month-control {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 40px;
+      padding: 0 13px;
+      border: 1px solid #dfe2da;
+      border-radius: 11px;
+      background: #fff;
+      color: #617069;
+      font-size: 12px;
+    }
+
+    .month-control input {
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #30453d;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      min-height: 137px;
+      padding: 21px 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(31, 59, 50, 0.035);
+    }
+
+    .stat-card.accent {
+      border-color: transparent;
+      background:
+        radial-gradient(circle at 96% 0%, rgba(255, 255, 255, 0.1), transparent 38%),
+        var(--forest);
+      color: #fff;
+    }
+
+    .stat-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #8b9690;
+      font-size: 12px;
+    }
+
+    .stat-card.accent .stat-label {
+      color: rgba(255, 255, 255, 0.58);
+    }
+
+    .stat-value {
+      margin-top: 18px;
+      color: #223930;
+      font-family: "Arial", "Microsoft YaHei", sans-serif;
+      font-size: 28px;
+      font-weight: 750;
+      letter-spacing: -0.8px;
+      line-height: 1;
+    }
+
+    .stat-card.accent .stat-value {
+      color: #fff;
+    }
+
+    .stat-value small {
+      margin-right: 4px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .stat-foot {
+      margin-top: 12px;
+      color: #9ca5a0;
+      font-size: 11px;
+    }
+
+    .stat-card.accent .stat-foot {
+      color: rgba(255, 255, 255, 0.46);
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.68fr) minmax(290px, 0.72fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      box-shadow: 0 10px 30px rgba(31, 59, 50, 0.035);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 20px 22px 16px;
+    }
+
+    .card-head h2 {
+      margin: 0;
+      color: #2c4038;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .card-head p {
+      margin: 5px 0 0;
+      color: #98a19d;
+      font-size: 11px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: auto;
+    }
+
+    .data-table th {
+      padding: 11px 16px;
+      border-top: 1px solid #edeee8;
+      border-bottom: 1px solid #edeee8;
+      background: #fafaf6;
+      color: #8c9691;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 15px 16px;
+      border-bottom: 1px solid #f0f0eb;
+      color: #3d4e48;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .data-table tbody tr:hover {
+      background: #fcfcf9;
+    }
+
+    .data-table .check-cell {
+      width: 36px;
+      padding-right: 0;
+    }
+
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--forest);
+      cursor: pointer;
+    }
+
+    .house-cell {
+      min-width: 190px;
+    }
+
+    .house-cell strong {
+      display: block;
+      margin-bottom: 5px;
+      color: #263c34;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .house-cell span {
+      display: block;
+      max-width: 250px;
+      overflow: hidden;
+      color: #8c9691;
+      font-size: 11px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .inline-warning {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      color: var(--warning);
+      font-size: 10px;
+      font-weight: 650;
+    }
+
+    .inline-warning::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+
+    .money {
+      color: #20382f;
+      font-family: "Arial", "Microsoft YaHei", sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: #faf0dd;
+      color: #a36a1f;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status.paid {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .status::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .row-link {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--forest-2);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .row-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .alert-panel {
+      overflow: hidden;
+    }
+
+    .alert-panel .card-head {
+      border-bottom: 1px solid #f1eee7;
+    }
+
+    .alert-count {
+      display: grid;
+      min-width: 24px;
+      height: 24px;
+      place-items: center;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: var(--warning-soft);
+      color: var(--warning);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .alert-list {
+      display: grid;
+      gap: 10px;
+      padding: 5px 15px 16px;
+    }
+
+    .alert-item {
+      padding: 14px;
+      border: 1px solid #f0dfc6;
+      border-radius: 13px;
+      background: #fffaf1;
+    }
+
+    .alert-item-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .alert-item strong {
+      color: #5b4730;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .alert-item p {
+      margin: 7px 0 0;
+      color: #9a7f5f;
+      font-size: 10px;
+      line-height: 1.65;
+    }
+
+    .alert-lines {
+      display: grid;
+      gap: 4px;
+      margin-top: 8px;
+      color: #9c6630;
+      font-family: "Arial", "Microsoft YaHei", sans-serif;
+      font-size: 11px;
+      line-height: 1.55;
+    }
+
+    .empty {
+      display: grid;
+      min-height: 210px;
+      place-items: center;
+      padding: 30px;
+      color: #9aa39f;
+      font-size: 12px;
+      line-height: 1.8;
+      text-align: center;
+    }
+
+    .empty-mark {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 10px;
+      place-items: center;
+      border-radius: 50%;
+      background: #f0f3ed;
+      color: #8e9b95;
+      font-size: 20px;
+    }
+
+    .property-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .property-card {
+      position: relative;
+      display: flex;
+      min-height: 292px;
+      flex-direction: column;
+      padding: 22px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 19px;
+      background: #fff;
+    }
+
+    .property-card::after {
+      content: "";
+      position: absolute;
+      top: -50px;
+      right: -50px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: #f6f5ed;
+    }
+
+    .property-card.building-card {
+      min-height: 420px;
+    }
+
+    .property-card-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .property-card h3 {
+      margin: 0;
+      color: #263b34;
+      font-family: "STSong", "SimSun", serif;
+      font-size: 20px;
+    }
+
+    .property-room {
+      margin-top: 6px;
+      color: #8a958f;
+      font-size: 11px;
+    }
+
+    .property-address {
+      min-height: 35px;
+      margin: 16px 0 18px;
+      color: #707d77;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .property-tenant {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 0;
+      border-top: 1px solid #efefe9;
+      border-bottom: 1px solid #efefe9;
+      color: #7b8781;
+      font-size: 11px;
+    }
+
+    .property-tenant strong {
+      color: #354840;
+      font-size: 12px;
+    }
+
+    .property-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 15px;
+    }
+
+    .metric {
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: #f6f7f2;
+    }
+
+    .metric span {
+      display: block;
+      margin-bottom: 4px;
+      color: #929c97;
+      font-size: 9px;
+    }
+
+    .metric strong {
+      color: #42534c;
+      font-family: "Arial", "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+    }
+
+    .property-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+      padding-top: 17px;
+    }
+
+    .property-card-foot .rent {
+      color: #243b32;
+      font-family: "Arial", "Microsoft YaHei", sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .property-card-foot .rent small {
+      color: #98a19d;
+      font-size: 10px;
+      font-weight: 400;
+    }
+
+    .building-rooms {
+      display: flex;
+      max-height: 118px;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 15px;
+      padding: 2px 2px 4px;
+      overflow: auto;
+    }
+
+    .room-tile {
+      display: grid;
+      min-width: 68px;
+      padding: 8px 10px;
+      border: 1px solid #dce7df;
+      border-radius: 10px;
+      background: #f2f8f4;
+      color: #315c4b;
+      text-align: left;
+      transition: 140ms ease;
+    }
+
+    .room-tile:hover {
+      transform: translateY(-1px);
+      border-color: #bfcfc5;
+    }
+
+    .room-tile strong {
+      font-family: "Arial", "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+    }
+
+    .room-tile span {
+      margin-top: 3px;
+      overflow: hidden;
+      color: #7d9388;
+      font-size: 9px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .room-tile.vacant {
+      border-color: #e5e5de;
+      background: #f7f7f2;
+      color: #6e7873;
+    }
+
+    .room-tile.vacant span {
+      color: #a0a8a4;
+    }
+
+    .room-empty-note {
+      width: 100%;
+      padding: 18px;
+      border: 1px dashed #dfe2da;
+      border-radius: 12px;
+      color: #9aa39f;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .room-generation-preview {
+      display: flex;
+      min-height: 72px;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-content: flex-start;
+      padding: 14px;
+      border: 1px dashed #dce2da;
+      border-radius: 12px;
+      background: #fafbf7;
+      color: #929d97;
+      font-size: 11px;
+    }
+
+    .room-generation-preview span {
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: #eaf3ed;
+      color: #315d4d;
+      font-family: "Arial", "Microsoft YaHei", sans-serif;
+      font-weight: 650;
+    }
+
+    .room-generation-preview em {
+      align-self: center;
+      color: #99a39e;
+      font-style: normal;
+    }
+
+    .property-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      justify-content: flex-end;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid #e2e4dc;
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .filter-tab {
+      min-height: 31px;
+      padding: 5px 12px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #85908b;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .filter-tab.active {
+      background: var(--forest);
+      color: #fff;
+    }
+
+    .selection-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 16px;
+      border-top: 1px solid #eceee7;
+      background: #fbfcf8;
+      color: #75817b;
+      font-size: 11px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      color: #61706a;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .field label small {
+      margin-left: 5px;
+      color: #a1aaa6;
+      font-weight: 400;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      min-height: 43px;
+      padding: 10px 12px;
+      border: 1px solid #dfe2db;
+      border-radius: 10px;
+      outline: 0;
+      background: #fff;
+      color: #2c4038;
+      font-size: 13px;
+      transition: border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .field textarea {
+      min-height: 84px;
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: #87a398;
+      box-shadow: 0 0 0 3px rgba(36, 84, 72, 0.08);
+    }
+
+    .form-section {
+      margin-top: 21px;
+      padding-top: 20px;
+      border-top: 1px solid #eceee7;
+    }
+
+    .form-section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .form-section-title h3 {
+      margin: 0;
+      color: #34483f;
+      font-size: 14px;
+    }
+
+    .helper {
+      color: #929d97;
+      font-size: 10px;
+      line-height: 1.6;
+    }
+
+    .form-alert {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: 1px solid #ecd8b9;
+      border-radius: 10px;
+      background: #fff9ef;
+      color: #90612a;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .form-alert.normal {
+      border-color: #dce9df;
+      background: #f3f8f4;
+      color: #4e715f;
+    }
+
+    .form-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .summary-box {
+      padding: 12px;
+      border: 1px solid #e8e9e2;
+      border-radius: 10px;
+      background: #fafbf7;
+    }
+
+    .summary-box span {
+      display: block;
+      color: #929d97;
+      font-size: 9px;
+    }
+
+    .summary-box strong {
+      display: block;
+      margin-top: 5px;
+      color: #30453d;
+      font-family: "Arial", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+    }
+
+    .custom-fee-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .custom-fee-row {
+      display: grid;
+      grid-template-columns: 1.1fr 0.55fr 1fr 32px;
+      gap: 9px;
+      align-items: center;
+    }
+
+    .custom-fee-row input {
+      width: 100%;
+      min-width: 0;
+      height: 39px;
+      padding: 8px 10px;
+      border: 1px solid #dfe2db;
+      border-radius: 9px;
+      outline: 0;
+      background: #fff;
+      color: #30443c;
+      font-size: 12px;
+    }
+
+    .remove-fee {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border: 0;
+      border-radius: 8px;
+      background: #fff3f1;
+      color: #ae665d;
+      font-size: 17px;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.7fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .settings-card {
+      padding: 23px;
+    }
+
+    .settings-card h2 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+
+    .settings-card > p {
+      margin: 0 0 21px;
+      color: #909b95;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .data-actions {
+      display: grid;
+      gap: 9px;
+    }
+
+    .data-action {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px;
+      border: 1px solid #e7e8e1;
+      border-radius: 12px;
+      background: #fbfcf8;
+    }
+
+    .data-action strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #41534b;
+      font-size: 12px;
+    }
+
+    .data-action span {
+      color: #939d98;
+      font-size: 10px;
+      line-height: 1.55;
+    }
+
+    .modal-root {
+      position: fixed;
+      z-index: 100;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(15, 31, 26, 0.52);
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-card {
+      width: min(780px, 100%);
+      max-height: calc(100vh - 48px);
+      overflow: auto;
+      border-radius: 22px;
+      background: #fffefa;
+      box-shadow: 0 30px 100px rgba(8, 24, 19, 0.3);
+    }
+
+    .modal-card.wide {
+      width: min(940px, 100%);
+    }
+
+    .modal-card.narrow {
+      width: min(600px, 100%);
+    }
+
+    .modal-head {
+      position: sticky;
+      z-index: 2;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 20px 23px;
+      border-bottom: 1px solid #e9ebe4;
+      background: rgba(255, 254, 250, 0.96);
+      backdrop-filter: blur(12px);
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      color: #253a32;
+      font-family: "STSong", "SimSun", serif;
+      font-size: 22px;
+    }
+
+    .modal-head p {
+      margin: 4px 0 0;
+      color: #98a19d;
+      font-size: 10px;
+    }
+
+    .icon-close {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid #e4e6df;
+      border-radius: 10px;
+      background: #fff;
+      color: #6f7b76;
+      font-size: 20px;
+    }
+
+    .modal-body {
+      padding: 23px;
+    }
+
+    .modal-foot {
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 9px;
+      padding: 16px 23px;
+      border-top: 1px solid #e9ebe4;
+      background: rgba(255, 254, 250, 0.97);
+    }
+
+    .detail-hero {
+      padding: 22px;
+      border-radius: 17px;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.09), transparent 35%),
+        var(--forest);
+      color: #fff;
+    }
+
+    .detail-hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .detail-hero h3 {
+      margin: 0;
+      font-family: "STSong", "SimSun", serif;
+      font-size: 24px;
+      letter-spacing: 1px;
+    }
+
+    .detail-hero p {
+      margin: 8px 0 0;
+      color: rgba(255, 255, 255, 0.55);
+      font-size: 11px;
+    }
+
+    .detail-amount {
+      margin-top: 25px;
+      font-family: "Arial", "Microsoft YaHei", sans-serif;
+      font-size: 36px;
+      font-weight: 750;
+      letter-spacing: -1px;
+    }
+
+    .detail-amount small {
+      margin-right: 5px;
+      font-size: 18px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 17px;
+    }
+
+    .detail-block {
+      padding: 16px;
+      border: 1px solid #e8e9e3;
+      border-radius: 13px;
+      background: #fff;
+    }
+
+    .detail-block h4 {
+      margin: 0 0 12px;
+      color: #40534b;
+      font-size: 12px;
+    }
+
+    .detail-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 7px 0;
+      border-bottom: 1px solid #f1f1ec;
+      color: #7a8781;
+      font-size: 11px;
+    }
+
+    .detail-line:last-child {
+      border-bottom: 0;
+    }
+
+    .detail-line strong {
+      color: #334940;
+      font-family: "Arial", "Microsoft YaHei", sans-serif;
+      font-weight: 650;
+      text-align: right;
+    }
+
+    .readonly-lock {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #9a7547;
+      font-size: 11px;
+    }
+
+    .image-preview {
+      display: block;
+      width: min(100%, 580px);
+      margin: 0 auto;
+      border-radius: 12px;
+      box-shadow: 0 15px 45px rgba(18, 47, 38, 0.14);
+    }
+
+    .toast-stack {
+      position: fixed;
+      z-index: 200;
+      top: 20px;
+      left: 50%;
+      display: grid;
+      gap: 8px;
+      width: min(420px, calc(100% - 40px));
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 12px 15px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 11px;
+      background: rgba(24, 53, 44, 0.94);
+      box-shadow: 0 10px 35px rgba(15, 35, 28, 0.22);
+      color: #fff;
+      font-size: 12px;
+      line-height: 1.5;
+      text-align: center;
+      animation: toastIn 180ms ease-out;
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateY(-7px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 1120px) {
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .property-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .role-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .app {
+        display: block;
+      }
+
+      .sidebar {
+        position: relative;
+        height: auto;
+        padding: 17px 18px 12px;
+        overflow: visible;
+      }
+
+      .sidebar .brand-lockup {
+        padding: 0 2px 14px;
+      }
+
+      .nav-label,
+      .storage-note {
+        display: none;
+      }
+
+      .nav {
+        display: flex;
+        overflow-x: auto;
+        gap: 4px;
+      }
+
+      .nav-item {
+        width: auto;
+        flex: 0 0 auto;
+        min-height: 38px;
+        padding: 8px 11px;
+      }
+
+      .sidebar-spacer {
+        display: none;
+      }
+
+      .topbar {
+        height: auto;
+        min-height: 63px;
+        padding: 12px 18px;
+      }
+
+      .view {
+        padding: 24px 18px 44px;
+      }
+
+      .page-head {
+        width: 100%;
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .page-actions {
+        width: 100%;
+        max-width: 100%;
+        justify-content: flex-start;
+      }
+
+      .page-actions .btn,
+      .page-actions .month-control {
+        flex-shrink: 0;
+      }
+
+      .settings-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .portal-nav,
+      .portal-main {
+        width: calc(100% - 32px);
+      }
+
+      .portal-main {
+        padding-top: 38px;
+      }
+
+      .portal h1 {
+        font-size: 40px;
+      }
+
+      .role-card {
+        min-height: 235px;
+        padding: 25px;
+      }
+
+      .stats,
+      .property-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid,
+      .detail-grid,
+      .form-summary {
+        grid-template-columns: 1fr;
+      }
+
+      .field.full {
+        grid-column: auto;
+      }
+
+      .custom-fee-row {
+        grid-template-columns: 1fr 0.7fr 32px;
+      }
+
+      .custom-fee-row input:nth-child(3) {
+        display: none;
+      }
+
+      .topbar-title {
+        display: none;
+      }
+
+      .modal-root {
+        padding: 10px;
+      }
+
+      .modal-card {
+        max-height: calc(100vh - 20px);
+        border-radius: 17px;
+      }
+
+      .modal-body,
+      .modal-head,
+      .modal-foot {
+        padding-left: 17px;
+        padding-right: 17px;
+      }
+
+      .row-actions {
+        gap: 7px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <section id="portal" class="portal">
+    <header class="portal-nav">
+      <div class="brand-lockup">
+        <div class="brand-mark">租</div>
+        <div class="brand-copy">
+          <strong>安心收租</strong>
+          <small>RENT MANAGEMENT</small>
+        </div>
+      </div>
+      <div class="version-tag">第一版 · 本地版</div>
+    </header>
+
+    <main class="portal-main">
+      <div class="portal-kicker">多楼栋 · 批量房号 · 月度账单</div>
+      <h1>把每月收租，<br>整理成一张清楚的账单。</h1>
+      <p class="portal-lead">
+        先建立楼栋并批量生成房间号，再为入住房间录入水电、生成账单。房东可以管理，管理员只能查看。
+      </p>
+
+      <div class="role-grid">
+        <button class="role-card primary" onclick="enterApp('landlord')">
+          <div class="role-card-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 20V9.5L12 3l8 6.5V20"/>
+              <path d="M9 20v-6h6v6"/>
+            </svg>
+          </div>
+          <h2>房东管理</h2>
+          <p>维护楼栋、批量生成房号，办理入住和搬走，录入水电并生成或批量下载账单图片。</p>
+          <span class="role-enter">进入管理 →</span>
+        </button>
+
+        <button class="role-card" onclick="enterApp('admin')">
+          <div class="role-card-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/>
+              <circle cx="12" cy="12" r="2.5"/>
+            </svg>
+          </div>
+          <h2>管理员查看</h2>
+          <p>查看楼栋、房间入住情况、收租记录和账单明细。此入口不显示任何修改按钮。</p>
+          <span class="role-enter">只读进入 →</span>
+        </button>
+      </div>
+
+      <div class="portal-footnote">
+        第一版数据保存在当前浏览器中。更换电脑或清理浏览器数据前，请在“账单设置”中导出备份。
+      </div>
+    </main>
+  </section>
+
+  <section id="app" class="app" hidden>
+    <aside class="sidebar">
+      <div class="brand-lockup">
+        <div class="brand-mark">租</div>
+        <div class="brand-copy">
+          <strong>安心收租</strong>
+          <small>RENT MANAGEMENT</small>
+        </div>
+      </div>
+
+      <div class="nav-label">工作区</div>
+      <nav class="nav" id="mainNav">
+        <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+          </span>
+          工作台
+        </button>
+        <button class="nav-item" data-view="properties" onclick="switchView('properties')">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 20V9.5L12 3l8 6.5V20"/>
+              <path d="M9 20v-6h6v6"/>
+            </svg>
+          </span>
+          楼栋与房间
+        </button>
+        <button class="nav-item" data-view="bills" onclick="switchView('bills')">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M6 3h12a1 1 0 0 1 1 1v17l-3-2-2 2-2-2-2 2-2-2-3 2V4a1 1 0 0 1 1-1Z"/>
+              <path d="M9 8h6M9 12h6M9 16h3"/>
+            </svg>
+          </span>
+          收租账单
+        </button>
+        <button class="nav-item" data-view="settings" id="settingsNav" onclick="switchView('settings')">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.08A1.7 1.7 0 0 0 8.96 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15 1.7 1.7 0 0 0 3.08 14H3v-4h.08A1.7 1.7 0 0 0 4.6 8.96a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 8.96 4.6 1.7 1.7 0 0 0 10 3.08V3h4v.08a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9c.2.61.77 1 1.42 1H21v4h-.08a1.7 1.7 0 0 0-1.52 1Z"/>
+            </svg>
+          </span>
+          账单设置
+        </button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+      <div class="storage-note">
+        <strong>数据存放位置</strong>
+        当前浏览器本地存储。请定期导出备份，避免清理浏览器数据后丢失。
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <header class="topbar">
+        <div class="topbar-title">安心收租 / <strong id="topbarView">工作台</strong></div>
+        <div class="topbar-actions">
+          <span class="role-badge" id="roleBadge">房东 · 可管理</span>
+          <button class="btn small" onclick="exitApp()">切换入口</button>
+        </div>
+      </header>
+      <main class="view" id="viewRoot"></main>
+    </section>
+  </section>
+
+  <div class="modal-root" id="modalRoot" hidden>
+    <div class="modal-card" id="modalCard" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <script>
+    "use strict";
+
+    const STORAGE_KEY = "anxin-rent-data-v1";
+    const ROLE_KEY = "anxin-rent-role-v1";
+    const FONT = '"Microsoft YaHei", "PingFang SC", sans-serif';
+    const SERIF = '"STSong", "SimSun", serif';
+
+    function pad2(value) {
+      return String(value).padStart(2, "0");
+    }
+
+    function currentPeriod() {
+      const now = new Date();
+      return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
+    }
+
+    function defaultBillingPeriod() {
+      const now = new Date();
+      const previous = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      return `${previous.getFullYear()}-${pad2(previous.getMonth() + 1)}`;
+    }
+
+    function currentDateString() {
+      const now = new Date();
+      return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+    }
+
+    function periodLabel(period) {
+      const [year, month] = String(period).split("-");
+      return `${year}年${Number(month)}月`;
+    }
+
+    function periodShort(period) {
+      const [year, month] = String(period).split("-");
+      return `${year}.${pad2(month)}`;
+    }
+
+    function dueDateFor(period, dueDay) {
+      const [year, month] = String(period).split("-").map(Number);
+      const safeDay = Math.max(1, Math.min(31, Number(dueDay) || 5));
+      const nextMonth = new Date(year, month, 1);
+      const lastDay = new Date(nextMonth.getFullYear(), nextMonth.getMonth() + 1, 0).getDate();
+      return `${nextMonth.getFullYear()}-${pad2(nextMonth.getMonth() + 1)}-${pad2(Math.min(safeDay, lastDay))}`;
+    }
+
+    function monthEndDate(period) {
+      const [year, month] = String(period).split("-").map(Number);
+      return `${year}-${pad2(month)}-${pad2(new Date(year, month, 0).getDate())}`;
+    }
+
+    function dateLabel(dateString) {
+      if (!dateString) return "—";
+      const parts = String(dateString).split("-");
+      if (parts.length !== 3) return dateString;
+      return `${parts[0]}.${pad2(parts[1])}.${pad2(parts[2])}`;
+    }
+
+    function money(value, decimals = 2) {
+      const number = Number(value) || 0;
+      return number.toLocaleString("zh-CN", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function numberValue(value) {
+      const number = Number(value);
+      return Number.isFinite(number) ? number : 0;
+    }
+
+    function uid(prefix) {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function sanitizeFilename(value) {
+      return String(value || "账单").replace(/[\\/:*?"<>|]/g, "_").replace(/\s+/g, "_");
+    }
+
+    function createSeedData() {
+      const period = defaultBillingPeriod();
+      const dueDate = dueDateFor(period, 5);
+      const meterDate = monthEndDate(period);
+      return {
+        version: 2,
+        buildings: [
+          {
+            id: "building_demo_1",
+            name: "云栖花园 · 3栋",
+            address: "杭州市西湖区云栖路 88 号",
+            notes: "电梯房，水电表位于公共井道内。",
+            defaultRent: 3800,
+            waterPrice: 4.2,
+            electricPrice: 0.65,
+            waterWarning: 100,
+            electricWarning: 500,
+            dueDay: 5
+          },
+          {
+            id: "building_demo_2",
+            name: "湖畔公寓 · 1栋",
+            address: "杭州市滨江区湖畔路 16 号",
+            notes: "公寓楼，独立电表。",
+            defaultRent: 5200,
+            waterPrice: 4.5,
+            electricPrice: 0.72,
+            waterWarning: 100,
+            electricWarning: 500,
+            dueDay: 5
+          },
+          {
+            id: "building_demo_3",
+            name: "学府家园 · 6栋",
+            address: "杭州市拱墅区学府街 39 号",
+            notes: "合租及整租混合楼栋。",
+            defaultRent: 2600,
+            waterPrice: 4.2,
+            electricPrice: 0.65,
+            waterWarning: 80,
+            electricWarning: 400,
+            dueDay: 8
+          }
+        ],
+        rooms: [
+          { id: "room_demo_101", buildingId: "building_demo_1", roomNo: "1201", status: "vacant", currentTenancy: null, history: [] },
+          {
+            id: "room_demo_102",
+            buildingId: "building_demo_1",
+            roomNo: "1202",
+            status: "occupied",
+            currentTenancy: { tenant: "林女士", phone: "138 0000 1202", rent: 3800, moveInDate: "2025-08-01", deposit: 3800, note: "" },
+            history: []
+          },
+          {
+            id: "room_demo_103",
+            buildingId: "building_demo_1",
+            roomNo: "1203",
+            status: "occupied",
+            currentTenancy: { tenant: "张先生", phone: "136 0000 1203", rent: 3600, moveInDate: "2026-03-15", deposit: 3600, note: "" },
+            history: []
+          },
+          { id: "room_demo_104", buildingId: "building_demo_1", roomNo: "1204", status: "vacant", currentTenancy: null, history: [] },
+          { id: "room_demo_201", buildingId: "building_demo_2", roomNo: "801", status: "vacant", currentTenancy: null, history: [] },
+          { id: "room_demo_202", buildingId: "building_demo_2", roomNo: "802", status: "vacant", currentTenancy: null, history: [] },
+          { id: "room_demo_203", buildingId: "building_demo_2", roomNo: "803", status: "vacant", currentTenancy: null, history: [] },
+          { id: "room_demo_204", buildingId: "building_demo_2", roomNo: "804", status: "vacant", currentTenancy: null, history: [] },
+          {
+            id: "room_demo_205",
+            buildingId: "building_demo_2",
+            roomNo: "805",
+            status: "occupied",
+            currentTenancy: { tenant: "周先生", phone: "139 0000 0805", rent: 5200, moveInDate: "2026-01-10", deposit: 5200, note: "" },
+            history: []
+          },
+          { id: "room_demo_206", buildingId: "building_demo_2", roomNo: "806", status: "vacant", currentTenancy: null, history: [] },
+          {
+            id: "room_demo_301",
+            buildingId: "building_demo_3",
+            roomNo: "301",
+            status: "occupied",
+            currentTenancy: { tenant: "王女士", phone: "137 0000 0301", rent: 2600, moveInDate: "2024-09-01", deposit: 2600, note: "" },
+            history: []
+          },
+          { id: "room_demo_302", buildingId: "building_demo_3", roomNo: "302", status: "vacant", currentTenancy: null, history: [] },
+          { id: "room_demo_303", buildingId: "building_demo_3", roomNo: "303", status: "vacant", currentTenancy: null, history: [] },
+          { id: "room_demo_304", buildingId: "building_demo_3", roomNo: "304", status: "vacant", currentTenancy: null, history: [] }
+        ],
+        bills: [
+          {
+            id: "bill_demo_1",
+            roomId: "room_demo_102",
+            buildingName: "云栖花园 · 3栋",
+            roomNo: "1202",
+            address: "杭州市西湖区云栖路 88 号",
+            tenantName: "林女士",
+            period,
+            meterDate,
+            dueDate,
+            rent: 3800,
+            waterPrev: 132,
+            waterCurrent: 139,
+            waterPrice: 4.2,
+            electricPrev: 4132,
+            electricCurrent: 4404,
+            electricPrice: 0.65,
+            customFees: [
+              { id: "fee_demo_1", name: "门锁维修", amount: 80, note: "2026.12.18" }
+            ],
+            status: "unpaid",
+            paidAt: "",
+            note: `付款时请备注：云栖花园3栋1202 + ${Number(period.split("-")[1])}月房租。`,
+            createdAt: new Date().toISOString()
+          },
+          {
+            id: "bill_demo_2",
+            roomId: "room_demo_205",
+            buildingName: "湖畔公寓 · 1栋",
+            roomNo: "805",
+            address: "杭州市滨江区湖畔路 16 号",
+            tenantName: "周先生",
+            period,
+            meterDate,
+            dueDate,
+            rent: 5200,
+            waterPrev: 840,
+            waterCurrent: 845,
+            waterPrice: 4.5,
+            electricPrev: 2040,
+            electricCurrent: 2652,
+            electricPrice: 0.72,
+            customFees: [],
+            status: "unpaid",
+            paidAt: "",
+            note: `付款时请备注：湖畔公寓1栋805 + ${Number(period.split("-")[1])}月房租。`,
+            createdAt: new Date().toISOString()
+          },
+          {
+            id: "bill_demo_3",
+            roomId: "room_demo_301",
+            buildingName: "学府家园 · 6栋",
+            roomNo: "301",
+            address: "杭州市拱墅区学府街 39 号",
+            tenantName: "王女士",
+            period,
+            meterDate,
+            dueDate: dueDateFor(period, 8),
+            rent: 2600,
+            waterPrev: 50,
+            waterCurrent: 52,
+            waterPrice: 4.2,
+            electricPrev: 1200,
+            electricCurrent: 1280,
+            electricPrice: 0.65,
+            customFees: [
+              { id: "fee_demo_2", name: "公共电费", amount: 50, note: "按户分摊" }
+            ],
+            status: "paid",
+            paidAt: new Date().toISOString(),
+            note: `付款时请备注：学府家园6栋301 + ${Number(period.split("-")[1])}月房租。`,
+            createdAt: new Date().toISOString()
+          }
+        ],
+        settings: {
+          landlordName: "陈先生",
+          brandName: "安心收租",
+          paymentInfo: "微信转账 / 银行卡转账",
+          billNote: "如对账单有疑问，请于付款前联系房东确认。",
+          footerNote: "本账单由系统生成，金额以实际核验为准",
+          lastExportAt: ""
+        }
+      };
+    }
+
+    function normalizeState(data) {
+      const seed = createSeedData();
+      if (!data || typeof data !== "object") return seed;
+      let buildings = Array.isArray(data.buildings) ? data.buildings : [];
+      let rooms = Array.isArray(data.rooms) ? data.rooms : [];
+      let bills = Array.isArray(data.bills) ? data.bills : [];
+
+      if (!buildings.length && Array.isArray(data.properties)) {
+        buildings = data.properties.map((property) => ({
+          id: `building_migrated_${property.id}`,
+          name: `${property.name || "未命名小区"} · ${property.building || ""}`.trim(),
+          address: property.address || "",
+          notes: "由第一版房屋资料迁移",
+          defaultRent: numberValue(property.rent),
+          waterPrice: numberValue(property.waterPrice),
+          electricPrice: numberValue(property.electricPrice),
+          waterWarning: numberValue(property.waterWarning || 100),
+          electricWarning: numberValue(property.electricWarning || 500),
+          dueDay: numberValue(property.dueDay || 5)
+        }));
+        rooms = data.properties.map((property) => ({
+          id: property.id,
+          buildingId: `building_migrated_${property.id}`,
+          roomNo: property.room || "未编号",
+          status: property.tenant ? "occupied" : "vacant",
+          currentTenancy: property.tenant ? {
+            tenant: property.tenant,
+            phone: property.phone || "",
+            rent: numberValue(property.rent),
+            moveInDate: "",
+            deposit: 0,
+            note: ""
+          } : null,
+          history: []
+        }));
+        bills = bills.map((bill) => ({
+          ...bill,
+          roomId: bill.roomId || bill.propertyId
+        }));
+      }
+
+      rooms = rooms.map((room) => ({
+        ...room,
+        status: room.currentTenancy ? "occupied" : "vacant",
+        currentTenancy: room.currentTenancy || null,
+        history: Array.isArray(room.history) ? room.history : []
+      }));
+
+      bills = bills.map((bill) => {
+        const room = rooms.find((item) => item.id === (bill.roomId || bill.propertyId));
+        const building = buildings.find((item) => item.id === room?.buildingId);
+        return {
+          ...bill,
+          roomId: bill.roomId || bill.propertyId,
+          buildingName: bill.buildingName || building?.name || "",
+          roomNo: bill.roomNo || room?.roomNo || "",
+          address: bill.address || building?.address || "",
+          tenantName: bill.tenantName || room?.currentTenancy?.tenant || "",
+          customFees: Array.isArray(bill.customFees) ? bill.customFees : []
+        };
+      });
+
+      return {
+        version: 2,
+        buildings,
+        rooms,
+        bills,
+        settings: { ...seed.settings, ...(data.settings || {}) }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const seed = createSeedData();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+          return seed;
+        }
+        return normalizeState(JSON.parse(raw));
+      } catch (error) {
+        console.error(error);
+        return createSeedData();
+      }
+    }
+
+    let state = loadState();
+    let currentRole = null;
+    let currentView = "dashboard";
+    let currentPeriodFilter = defaultBillingPeriod();
+    let currentBillFilter = "all";
+    let selectedBillIds = new Set();
+    let lastFocusedElement = null;
+
+    const viewTitles = {
+      dashboard: "工作台",
+      properties: "楼栋与房间",
+      bills: "收租账单",
+      settings: "账单设置"
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (error) {
+        console.error(error);
+        toast("保存失败，请先清理浏览器空间或导出备份。");
+      }
+    }
+
+    function toast(message) {
+      const stack = document.getElementById("toastStack");
+      const item = document.createElement("div");
+      item.className = "toast";
+      item.textContent = message;
+      stack.appendChild(item);
+      window.setTimeout(() => item.remove(), 2800);
+    }
+
+    function guardLandlord() {
+      if (currentRole === "landlord") return true;
+      toast("管理员只有查看权限，不能修改数据。");
+      return false;
+    }
+
+    function enterApp(role) {
+      if (role !== "landlord" && role !== "admin") role = "landlord";
+      state = loadState();
+      currentRole = role;
+      currentView = "dashboard";
+      sessionStorage.setItem(ROLE_KEY, role);
+      history.replaceState(null, "", `#role=${role}`);
+      document.getElementById("portal").hidden = true;
+      document.getElementById("app").hidden = false;
+      document.getElementById("settingsNav").hidden = role === "admin";
+      const badge = document.getElementById("roleBadge");
+      badge.textContent = role === "landlord" ? "房东 · 可管理" : "管理员 · 只读";
+      badge.classList.toggle("readonly", role === "admin");
+      renderView();
+    }
+
+    function exitApp() {
+      currentRole = null;
+      document.getElementById("app").hidden = true;
+      document.getElementById("portal").hidden = false;
+      history.replaceState(null, "", location.pathname + location.search);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function switchView(view) {
+      if (view === "settings" && currentRole !== "landlord") {
+        toast("管理员只有查看权限。");
+        return;
+      }
+      currentView = view;
+      document.querySelectorAll(".nav-item").forEach((item) => {
+        item.classList.toggle("active", item.dataset.view === view);
+      });
+      document.getElementById("topbarView").textContent = viewTitles[view];
+      renderView();
+    }
+
+    function getRoom(roomId) {
+      return state.rooms.find((room) => room.id === roomId);
+    }
+
+    function getBuilding(buildingId) {
+      return state.buildings.find((building) => building.id === buildingId);
+    }
+
+    function buildingForRoom(room) {
+      return room ? getBuilding(room.buildingId) : null;
+    }
+
+    function roomLabel(room) {
+      const building = buildingForRoom(room);
+      return `${building?.name || "未知楼栋"} · ${room?.roomNo || "未编号"}`;
+    }
+
+    function currentRent(room) {
+      return numberValue(room?.currentTenancy?.rent ?? buildingForRoom(room)?.defaultRent);
+    }
+
+    function occupiedRooms() {
+      return state.rooms.filter((room) => room.status === "occupied" && room.currentTenancy);
+    }
+
+    function billContext(bill) {
+      const room = getRoom(bill.roomId);
+      const building = buildingForRoom(room);
+      return {
+        room,
+        building,
+        buildingName: bill.buildingName || building?.name || "未知楼栋",
+        roomNo: bill.roomNo || room?.roomNo || "未编号",
+        address: bill.address || building?.address || "",
+        tenantName: bill.tenantName || room?.currentTenancy?.tenant || "历史租客"
+      };
+    }
+
+    function waterUsage(bill) {
+      return Math.max(0, numberValue(bill.waterCurrent) - numberValue(bill.waterPrev));
+    }
+
+    function electricUsage(bill) {
+      return Math.max(0, numberValue(bill.electricCurrent) - numberValue(bill.electricPrev));
+    }
+
+    function billFees(bill) {
+      const fees = [
+        {
+          name: "房租",
+          description: periodLabel(bill.period),
+          amount: numberValue(bill.rent)
+        },
+        {
+          name: "水费",
+          description: `${money(waterUsage(bill), 0)} × ${money(bill.waterPrice)}`,
+          amount: waterUsage(bill) * numberValue(bill.waterPrice),
+          usage: `${money(waterUsage(bill), 0)} 吨`
+        },
+        {
+          name: "电费",
+          description: `${money(electricUsage(bill), 0)} × ${money(bill.electricPrice)}`,
+          amount: electricUsage(bill) * numberValue(bill.electricPrice),
+          usage: `${money(electricUsage(bill), 0)} 度`
+        }
+      ];
+      (bill.customFees || []).forEach((fee) => {
+        if (!String(fee.name || "").trim() && !numberValue(fee.amount)) return;
+        fees.push({
+          name: fee.name || "其他费用",
+          description: fee.note || "其他费用",
+          amount: numberValue(fee.amount)
+        });
+      });
+      return fees;
+    }
+
+    function billTotal(bill) {
+      return billFees(bill).reduce((sum, fee) => sum + numberValue(fee.amount), 0);
+    }
+
+    function billAlerts(bill) {
+      const room = getRoom(bill.roomId);
+      const building = buildingForRoom(room);
+      if (!room || !building) return [];
+      const alerts = [];
+      const water = waterUsage(bill);
+      const electric = electricUsage(bill);
+      if (water > numberValue(building.waterWarning)) {
+        alerts.push({
+          type: "water",
+          text: `用水 ${money(water, 0)} 吨，超过预警线 ${money(building.waterWarning, 0)} 吨`
+        });
+      }
+      if (electric > numberValue(building.electricWarning)) {
+        alerts.push({
+          type: "electric",
+          text: `用电 ${money(electric, 0)} 度，超过预警线 ${money(building.electricWarning, 0)} 度`
+        });
+      }
+      return alerts;
+    }
+
+    function billsForPeriod(period) {
+      return state.bills
+        .filter((bill) => bill.period === period)
+        .sort((a, b) => {
+          const contextA = billContext(a);
+          const contextB = billContext(b);
+          return `${contextA.buildingName}${contextA.roomNo}`.localeCompare(`${contextB.buildingName}${contextB.roomNo}`, "zh-CN");
+        });
+    }
+
+    function billForRoom(roomId, period = currentPeriodFilter) {
+      return state.bills.find((bill) => bill.roomId === roomId && bill.period === period);
+    }
+
+    function paidAmount(bill) {
+      return bill.status === "paid" ? billTotal(bill) : 0;
+    }
+
+    function roleNotice() {
+      if (currentRole !== "admin") return "";
+      return `
+        <div class="role-notice">
+          <strong>只读模式</strong>
+          <span>当前页面仅供查看，不提供新增、编辑、删除、收款和生成图片操作。</span>
+        </div>
+      `;
+    }
+
+    function renderView() {
+      if (!currentRole) return;
+      if (currentView === "dashboard") renderDashboard();
+      else if (currentView === "properties") renderProperties();
+      else if (currentView === "bills") renderBills();
+      else if (currentView === "settings") renderSettings();
+    }
+
+    function renderDashboard() {
+      const bills = billsForPeriod(currentPeriodFilter);
+      const totals = bills.reduce((result, bill) => {
+        result.total += billTotal(bill);
+        result.paid += paidAmount(bill);
+        return result;
+      }, { total: 0, paid: 0 });
+      const unpaid = Math.max(0, totals.total - totals.paid);
+      const alerts = bills.flatMap((bill) => billAlerts(bill).map((alert) => ({
+        bill,
+        context: billContext(bill),
+        ...alert
+      })));
+      const paidCount = bills.filter((bill) => bill.status === "paid").length;
+      const occupied = occupiedRooms();
+      const vacantCount = Math.max(0, state.rooms.length - occupied.length);
+      const occupiedWithBillCount = occupied.filter((room) => billForRoom(room.id)).length;
+
+      document.getElementById("viewRoot").innerHTML = `
+        ${roleNotice()}
+        <div class="page-head">
+          <div>
+            <h1>${currentRole === "admin" ? "收租总览" : "收租工作台"}</h1>
+            <p>${periodLabel(currentPeriodFilter)} · ${state.buildings.length} 栋楼 · ${state.rooms.length} 个房间 · 预警只在管理端显示</p>
+          </div>
+          <div class="page-actions">
+            <label class="month-control">
+              账期
+              <input type="month" value="${escapeHtml(currentPeriodFilter)}" onchange="changePeriod(this.value)">
+            </label>
+            ${currentRole === "landlord" ? `
+              <button class="btn" onclick="openBuildingModal()">＋ 新增楼栋</button>
+              <button class="btn primary" onclick="openBillForm()">＋ 录入本月账单</button>
+            ` : ""}
+          </div>
+        </div>
+
+        <section class="stats">
+          <article class="stat-card accent">
+            <div class="stat-label"><span>本期应缴</span><span>${periodShort(currentPeriodFilter)}</span></div>
+            <div class="stat-value"><small>¥</small>${money(totals.total)}</div>
+            <div class="stat-foot">${bills.length} 份月度账单</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-label"><span>已收金额</span><span>已确认</span></div>
+            <div class="stat-value"><small>¥</small>${money(totals.paid)}</div>
+            <div class="stat-foot">${paidCount} 个房间已完成付款</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-label"><span>待收金额</span><span>未完成</span></div>
+            <div class="stat-value"><small>¥</small>${money(unpaid)}</div>
+            <div class="stat-foot">${bills.length - paidCount} 个房间待跟进</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-label"><span>入住情况</span><span>${alerts.length} 项预警</span></div>
+            <div class="stat-value">${occupied.length}<small> / ${state.rooms.length}</small></div>
+            <div class="stat-foot">${vacantCount} 个房间空置可入住</div>
+          </article>
+        </section>
+
+        <div class="dashboard-grid">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>本期账单</h2>
+                <p>${occupiedWithBillCount} / ${occupied.length} 个已入住房间已录入账单</p>
+              </div>
+              <button class="btn small" onclick="switchView('bills')">查看全部</button>
+            </div>
+            ${renderBillTable(bills, false)}
+          </section>
+
+          <section class="card alert-panel">
+            <div class="card-head">
+              <div>
+                <h2>内部水电预警</h2>
+                <p>不会出现在生成账单图片中</p>
+              </div>
+              <span class="alert-count">${alerts.length}</span>
+            </div>
+            ${renderAlertList(alerts)}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderAlertList(alerts) {
+      if (!alerts.length) {
+        return `
+          <div class="empty">
+            <div>
+              <div class="empty-mark">✓</div>
+              本期水电用量均在预警线以内
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div class="alert-list">
+          ${alerts.map((alert) => `
+            <div class="alert-item">
+              <div class="alert-item-head">
+                <strong>${escapeHtml(alert.context.buildingName)} · ${escapeHtml(alert.context.roomNo)}</strong>
+                <button class="btn text" onclick="openBillDetail('${alert.bill.id}')">查看</button>
+              </div>
+              <p>${escapeHtml(alert.context.tenantName)} · ${escapeHtml(periodLabel(currentPeriodFilter))}</p>
+              <div class="alert-lines">${escapeHtml(alert.text)}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderBillTable(bills, withSelection) {
+      if (!bills.length) {
+        return `
+          <div class="empty">
+            <div>
+              <div class="empty-mark">＋</div>
+              ${currentRole === "landlord" ? "还没有本月账单，点击“录入本月账单”开始。" : "当前月份还没有账单记录。"}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                ${withSelection && currentRole === "landlord" ? `
+                  <th class="check-cell"><input type="checkbox" id="selectAllBills" onchange="toggleAllBills(this.checked)"></th>
+                ` : ""}
+                <th>楼栋 / 房间</th>
+                <th>水电用量</th>
+                <th>本期应缴</th>
+                <th>状态</th>
+                <th>截止日</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${bills.map((bill) => {
+                const context = billContext(bill);
+                const alerts = billAlerts(bill);
+                return `
+                  <tr>
+                    ${withSelection && currentRole === "landlord" ? `
+                      <td class="check-cell">
+                        <input type="checkbox" class="bill-select" value="${escapeHtml(bill.id)}" ${selectedBillIds.has(bill.id) ? "checked" : ""} onchange="toggleBillSelection('${bill.id}', this.checked)">
+                      </td>
+                    ` : ""}
+                    <td class="house-cell">
+                      <strong>${escapeHtml(context.buildingName)} · ${escapeHtml(context.roomNo)}</strong>
+                      <span>${escapeHtml(context.tenantName)} · ${escapeHtml(context.address)}</span>
+                      ${alerts.length ? `<span class="inline-warning">${currentRole === "admin" ? "用量异常" : "水电用量异常"}</span>` : ""}
+                    </td>
+                    <td>
+                      <span class="mono">水 ${money(waterUsage(bill), 0)} 吨</span><br>
+                      <span class="muted mono">电 ${money(electricUsage(bill), 0)} 度</span>
+                    </td>
+                    <td><span class="money">¥${money(billTotal(bill))}</span></td>
+                    <td><span class="status ${bill.status === "paid" ? "paid" : ""}">${bill.status === "paid" ? "已收" : "待收"}</span></td>
+                    <td class="mono">${escapeHtml(dateLabel(bill.dueDate))}</td>
+                    <td>
+                      <div class="row-actions">
+                        <button class="row-link" onclick="openBillDetail('${bill.id}')">详情</button>
+                        ${currentRole === "landlord" ? `
+                          <button class="row-link" onclick="openBillForm('${bill.roomId}', '${bill.id}')">编辑</button>
+                          <button class="row-link" onclick="openImagePreview('${bill.id}')">生成图片</button>
+                        ` : ""}
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderProperties() {
+      const buildings = state.buildings;
+      document.getElementById("viewRoot").innerHTML = `
+        ${roleNotice()}
+        <div class="page-head">
+          <div>
+            <h1>${currentRole === "admin" ? "楼栋与房间" : "楼栋与房间"}</h1>
+            <p>先维护楼栋地址和基础资料，再批量生成房间号；每个房间独立办理入住和搬走。</p>
+          </div>
+          ${currentRole === "landlord" ? `<div class="page-actions"><button class="btn primary" onclick="openBuildingModal()">＋ 新增楼栋</button></div>` : ""}
+        </div>
+
+        ${buildings.length ? `
+          <div class="property-grid">
+            ${buildings.map((building) => {
+              const buildingRooms = state.rooms.filter((room) => room.buildingId === building.id);
+              const occupied = buildingRooms.filter((room) => room.status === "occupied").length;
+              const vacant = buildingRooms.length - occupied;
+              return `
+                <article class="property-card building-card">
+                  <div class="property-card-top">
+                    <div>
+                      <h3>${escapeHtml(building.name)}</h3>
+                      <div class="property-room">${buildingRooms.length} 个房间 · 已入住 ${occupied} · 空置 ${vacant}</div>
+                    </div>
+                    <span class="status ${vacant ? "" : "paid"}">${buildingRooms.length ? (vacant ? `${vacant} 间空置` : "全部入住") : "待生成房间"}</span>
+                  </div>
+                  <div class="property-address">${escapeHtml(building.address || "未填写详细地址")}${building.notes ? `<br><span style="color:#9aa39f;">${escapeHtml(building.notes)}</span>` : ""}</div>
+                  <div class="property-metrics">
+                    <div class="metric">
+                      <span>默认月租</span>
+                      <strong>¥${money(building.defaultRent)}</strong>
+                    </div>
+                    <div class="metric">
+                      <span>水电单价</span>
+                      <strong>¥${money(building.waterPrice)} / ¥${money(building.electricPrice)}</strong>
+                    </div>
+                    ${currentRole === "landlord" ? `
+                      <div class="metric">
+                        <span>预警线</span>
+                        <strong>${money(building.waterWarning, 0)} 吨 / ${money(building.electricWarning, 0)} 度</strong>
+                      </div>
+                      <div class="metric">
+                        <span>付款截止</span>
+                        <strong>每月 ${money(building.dueDay, 0)} 日</strong>
+                      </div>
+                    ` : ""}
+                  </div>
+                  <div class="building-rooms">
+                    ${buildingRooms.length ? buildingRooms.map((room) => `
+                      <button class="room-tile ${room.status}" onclick="openRoomDetail('${room.id}')">
+                        <strong>${escapeHtml(room.roomNo)}</strong>
+                        <span>${room.status === "occupied" ? escapeHtml(room.currentTenancy?.tenant || "已入住") : "空置"}</span>
+                      </button>
+                    `).join("") : `
+                      <div class="room-empty-note">还没有房间号，请先批量生成。</div>
+                    `}
+                  </div>
+                  ${buildingRooms.length ? `<div class="helper" style="margin-top:9px;">点击房间号可办理入住、搬走或录入账单。</div>` : ""}
+                  <div class="property-card-foot">
+                    <div class="rent">${buildingRooms.length} <small>间房</small></div>
+                    <div class="property-actions">
+                      ${currentRole === "landlord" ? `
+                        <button class="btn small" onclick="openBuildingModal('${building.id}')">编辑楼栋</button>
+                        <button class="btn small" onclick="openBatchRoomModal('${building.id}')">批量生成房间</button>
+                        <button class="btn small primary" onclick="openRoomForm('${building.id}')">添加单间</button>
+                      ` : `
+                        <span class="helper">只读查看房间状态</span>
+                      `}
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join("")}
+          </div>
+        ` : `
+          <div class="card empty">
+            <div>
+              <div class="empty-mark">＋</div>
+              还没有楼栋。${currentRole === "landlord" ? "请先填写一栋楼的地址和基础资料。" : "房东尚未录入楼栋资料。"}
+            </div>
+          </div>
+        `}
+      `;
+    }
+
+    function renderBills() {
+      let bills = billsForPeriod(currentPeriodFilter);
+      if (currentBillFilter === "unpaid") bills = bills.filter((bill) => bill.status === "unpaid");
+      if (currentBillFilter === "paid") bills = bills.filter((bill) => bill.status === "paid");
+      const allBills = billsForPeriod(currentPeriodFilter);
+      selectedBillIds = new Set([...selectedBillIds].filter((id) => allBills.some((bill) => bill.id === id)));
+
+      document.getElementById("viewRoot").innerHTML = `
+        ${roleNotice()}
+        <div class="page-head">
+          <div>
+            <h1>${currentRole === "admin" ? "账单查看" : "收租账单"}</h1>
+            <p>${periodLabel(currentPeriodFilter)} · 单张账单可生成图片，批量账单可打包下载。</p>
+          </div>
+          <div class="page-actions">
+            <label class="month-control">
+              账期
+              <input type="month" value="${escapeHtml(currentPeriodFilter)}" onchange="changePeriod(this.value)">
+            </label>
+            ${currentRole === "landlord" ? `
+              <button class="btn" onclick="openBillForm()">＋ 新建账单</button>
+              <button class="btn primary" id="batchDownloadButton" onclick="batchDownloadImages()" ${selectedBillIds.size ? "" : "disabled"}>
+                批量下载 ${selectedBillIds.size ? `(${selectedBillIds.size})` : ""}
+              </button>
+            ` : ""}
+          </div>
+        </div>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>账单列表</h2>
+              <p>${currentRole === "landlord" ? "勾选多张账单后可打包为 ZIP 下载。" : "管理员仅可查看，不能生成或修改账单。"}</p>
+            </div>
+            <div class="filter-tabs">
+              <button class="filter-tab ${currentBillFilter === "all" ? "active" : ""}" onclick="setBillFilter('all')">全部</button>
+              <button class="filter-tab ${currentBillFilter === "unpaid" ? "active" : ""}" onclick="setBillFilter('unpaid')">待收</button>
+              <button class="filter-tab ${currentBillFilter === "paid" ? "active" : ""}" onclick="setBillFilter('paid')">已收</button>
+            </div>
+          </div>
+          ${renderBillTable(bills, true)}
+          ${currentRole === "landlord" ? `
+            <div class="selection-bar">
+              <span>已选择 ${selectedBillIds.size} 张账单</span>
+              <span>批量下载会生成一个包含 PNG 图片的 ZIP 文件</span>
+            </div>
+          ` : ""}
+        </section>
+      `;
+    }
+
+    function renderSettings() {
+      if (currentRole !== "landlord") return;
+      const settings = state.settings;
+      document.getElementById("viewRoot").innerHTML = `
+        <div class="page-head">
+          <div>
+            <h1>账单设置</h1>
+            <p>这些信息会显示在生成给租客的账单图片中。</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <form class="card settings-card" onsubmit="saveSettings(event)">
+            <h2>房东信息与账单落款</h2>
+            <p>修改后只影响之后生成的图片，以及页面上的展示。</p>
+            <div class="form-grid">
+              <div class="field">
+                <label>房东名称</label>
+                <input name="landlordName" value="${escapeHtml(settings.landlordName)}" maxlength="20" required>
+              </div>
+              <div class="field">
+                <label>账单品牌名</label>
+                <input name="brandName" value="${escapeHtml(settings.brandName)}" maxlength="20" required>
+              </div>
+              <div class="field full">
+                <label>收款信息</label>
+                <input name="paymentInfo" value="${escapeHtml(settings.paymentInfo)}" maxlength="80">
+              </div>
+              <div class="field full">
+                <label>账单提醒文字</label>
+                <textarea name="billNote" maxlength="160">${escapeHtml(settings.billNote)}</textarea>
+              </div>
+              <div class="field full">
+                <label>页脚说明</label>
+                <input name="footerNote" value="${escapeHtml(settings.footerNote)}" maxlength="80">
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:20px;">
+              <button class="btn primary" type="submit">保存设置</button>
+            </div>
+          </form>
+
+          <aside class="card settings-card">
+            <h2>数据备份</h2>
+            <p>第一版使用当前浏览器存储。建议每次集中录入后导出一份备份。</p>
+            <div class="data-actions">
+              <div class="data-action">
+                <div>
+                  <strong>导出全部数据</strong>
+                  <span>包含楼栋、房间、入住记录、账单和设置</span>
+                </div>
+                <button class="btn small" type="button" onclick="exportDataBackup()">导出</button>
+              </div>
+              <div class="data-action">
+                <div>
+                  <strong>导入备份</strong>
+                  <span>导入会覆盖当前浏览器中的数据</span>
+                </div>
+                <button class="btn small" type="button" onclick="triggerImportBackup()">选择文件</button>
+              </div>
+              <div class="data-action">
+                <div>
+                  <strong>恢复示例数据</strong>
+                  <span>清空当前数据并重新载入演示内容</span>
+                </div>
+                <button class="btn small danger" type="button" onclick="resetDemoData()">恢复</button>
+              </div>
+              <div class="data-action">
+                <div>
+                  <strong>清空并开始正式使用</strong>
+                  <span>删除全部示例楼栋、房间与账单，保留账单设置</span>
+                </div>
+                <button class="btn small danger" type="button" onclick="clearAllData()">清空</button>
+              </div>
+            </div>
+            <input id="backupFileInput" type="file" accept=".json,application/json" hidden onchange="importDataBackup(this.files[0])">
+            <div class="helper" style="margin-top:16px;">
+              ${settings.lastExportAt ? `上次导出：${escapeHtml(dateLabel(settings.lastExportAt.slice(0, 10)))}` : "还没有导出过备份"}
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function changePeriod(value) {
+      if (!/^\d{4}-\d{2}$/.test(value)) return;
+      currentPeriodFilter = value;
+      selectedBillIds.clear();
+      renderView();
+    }
+
+    function setBillFilter(filter) {
+      currentBillFilter = filter;
+      renderBills();
+    }
+
+    function toggleAllBills(checked) {
+      if (!guardLandlord()) return;
+      let visibleBills = billsForPeriod(currentPeriodFilter);
+      if (currentBillFilter === "unpaid") visibleBills = visibleBills.filter((bill) => bill.status === "unpaid");
+      if (currentBillFilter === "paid") visibleBills = visibleBills.filter((bill) => bill.status === "paid");
+      visibleBills.forEach((bill) => {
+        if (checked) selectedBillIds.add(bill.id);
+        else selectedBillIds.delete(bill.id);
+      });
+      renderBills();
+    }
+
+    function toggleBillSelection(id, checked) {
+      if (!guardLandlord()) return;
+      if (checked) selectedBillIds.add(id);
+      else selectedBillIds.delete(id);
+      const button = document.getElementById("batchDownloadButton");
+      if (button) {
+        button.disabled = selectedBillIds.size === 0;
+        button.textContent = `批量下载${selectedBillIds.size ? ` (${selectedBillIds.size})` : ""}`;
+      }
+      const label = document.querySelector(".selection-bar span");
+      if (label) label.textContent = `已选择 ${selectedBillIds.size} 张账单`;
+    }
+
+    function openModal(content, size = "") {
+      lastFocusedElement = document.activeElement;
+      const root = document.getElementById("modalRoot");
+      const card = document.getElementById("modalCard");
+      card.className = `modal-card ${size}`.trim();
+      card.innerHTML = content;
+      root.hidden = false;
+      document.body.style.overflow = "hidden";
+      window.setTimeout(() => {
+        const focusable = card.querySelector("input, select, textarea, button");
+        if (focusable) focusable.focus();
+      }, 30);
+    }
+
+    function closeModal() {
+      document.getElementById("modalRoot").hidden = true;
+      document.body.style.overflow = "";
+      document.getElementById("modalCard").innerHTML = "";
+      if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+        lastFocusedElement.focus();
+      }
+    }
+
+    function openBuildingModal(buildingId = "") {
+      if (!guardLandlord()) return;
+      const building = buildingId ? getBuilding(buildingId) : null;
+      openModal(`
+        <div class="modal-head">
+          <div>
+            <h2>${building ? "编辑楼栋资料" : "新增一栋楼"}</h2>
+            <p>先填写楼栋地址和基础资料，再批量生成房间号</p>
+          </div>
+          <button class="icon-close" onclick="closeModal()" aria-label="关闭">×</button>
+        </div>
+        <form onsubmit="saveBuilding(event)">
+          <div class="modal-body">
+            <input type="hidden" name="buildingId" value="${escapeHtml(building?.id || "")}">
+            <div class="form-grid">
+              <div class="field">
+                <label>楼栋名称</label>
+                <input name="name" value="${escapeHtml(building?.name || "")}" placeholder="例如：云栖花园 · 3栋" maxlength="40" required>
+              </div>
+              <div class="field">
+                <label>每月付款截止日</label>
+                <input name="dueDay" type="number" min="1" max="31" value="${escapeHtml(building?.dueDay || 5)}" required>
+              </div>
+              <div class="field full">
+                <label>详细地址</label>
+                <input name="address" value="${escapeHtml(building?.address || "")}" placeholder="例如：杭州市西湖区云栖路 88 号" maxlength="100" required>
+              </div>
+              <div class="field full">
+                <label>楼栋基础资料 <small>选填</small></label>
+                <textarea name="notes" maxlength="200" placeholder="例如：电梯房、门禁密码、水电表位置、管理员联系方式等">${escapeHtml(building?.notes || "")}</textarea>
+              </div>
+              <div class="field">
+                <label>默认月租（元）</label>
+                <input name="defaultRent" type="number" min="0" step="0.01" value="${escapeHtml(building?.defaultRent ?? "")}" placeholder="3800" required>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title">
+                <h3>水电单价</h3>
+                <span class="helper">由房东自行设定</span>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>水费单价（元 / 吨）</label>
+                  <input name="waterPrice" type="number" min="0" step="0.001" value="${escapeHtml(building?.waterPrice ?? "")}" placeholder="4.20" required>
+                </div>
+                <div class="field">
+                  <label>电费单价（元 / 度）</label>
+                  <input name="electricPrice" type="number" min="0" step="0.001" value="${escapeHtml(building?.electricPrice ?? "")}" placeholder="0.65" required>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title">
+                <h3>内部预警线</h3>
+                <span class="helper">只用于房东端提醒，不会出现在账单图片中</span>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>用水超过多少吨提醒</label>
+                  <input name="waterWarning" type="number" min="0" step="1" value="${escapeHtml(building?.waterWarning ?? 100)}" required>
+                </div>
+                <div class="field">
+                  <label>用电超过多少度提醒</label>
+                  <input name="electricWarning" type="number" min="0" step="1" value="${escapeHtml(building?.electricWarning ?? 500)}" required>
+                </div>
+              </div>
+              <div class="form-alert">
+                只有本期实际用量“大于”预警线时才会提示，等于预警线不会提示。
+              </div>
+            </div>
+          </div>
+          <div class="modal-foot">
+            ${building ? `<button class="btn danger" type="button" onclick="deleteBuilding('${building.id}')">删除楼栋</button>` : ""}
+            <button class="btn" type="button" onclick="closeModal()">取消</button>
+            <button class="btn primary" type="submit">${building ? "保存修改" : "保存并生成房间"}</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveBuilding(event) {
+      event.preventDefault();
+      if (!guardLandlord()) return;
+      const form = event.target;
+      const values = new FormData(form);
+      const buildingId = String(values.get("buildingId") || "");
+      const building = {
+        id: buildingId || uid("building"),
+        name: String(values.get("name") || "").trim(),
+        address: String(values.get("address") || "").trim(),
+        notes: String(values.get("notes") || "").trim(),
+        defaultRent: numberValue(values.get("defaultRent")),
+        waterPrice: numberValue(values.get("waterPrice")),
+        electricPrice: numberValue(values.get("electricPrice")),
+        waterWarning: numberValue(values.get("waterWarning")),
+        electricWarning: numberValue(values.get("electricWarning")),
+        dueDay: Math.max(1, Math.min(31, numberValue(values.get("dueDay")) || 5))
+      };
+
+      if (!building.name || !building.address) {
+        toast("请完整填写楼栋名称和详细地址。");
+        return;
+      }
+
+      if (buildingId) {
+        const index = state.buildings.findIndex((item) => item.id === buildingId);
+        if (index >= 0) state.buildings[index] = building;
+      } else {
+        state.buildings.push(building);
+      }
+      saveState();
+      closeModal();
+      renderView();
+      toast(buildingId ? "楼栋资料已保存。" : "楼栋已创建，请继续生成房间号。");
+      if (!buildingId) window.setTimeout(() => openBatchRoomModal(building.id), 80);
+    }
+
+    function deleteBuilding(buildingId) {
+      if (!guardLandlord()) return;
+      const roomCount = state.rooms.filter((room) => room.buildingId === buildingId).length;
+      if (roomCount > 0) {
+        toast("该楼栋下已有房间，为保留入住和账单记录，暂不能删除。");
+        return;
+      }
+      if (!confirm("确定删除这栋楼吗？")) return;
+      state.buildings = state.buildings.filter((building) => building.id !== buildingId);
+      saveState();
+      closeModal();
+      renderView();
+      toast("楼栋已删除。");
+    }
+
+    function roomNumbersFromPattern(form) {
+      const startFloor = Math.max(1, Math.min(99, numberValue(form.elements.startFloor.value)));
+      const endFloor = Math.max(startFloor, Math.min(99, numberValue(form.elements.endFloor.value)));
+      const startIndex = Math.max(1, Math.min(999, numberValue(form.elements.startIndex.value)));
+      const roomsPerFloor = Math.max(1, Math.min(100, numberValue(form.elements.roomsPerFloor.value)));
+      const digits = Math.max(1, Math.min(4, numberValue(form.elements.roomDigits.value)));
+      const prefix = String(form.elements.roomPrefix.value || "").trim().toUpperCase();
+      const numbers = [];
+      for (let floor = startFloor; floor <= endFloor; floor++) {
+        for (let offset = 0; offset < roomsPerFloor; offset++) {
+          numbers.push(`${prefix}${floor}${String(startIndex + offset).padStart(digits, "0")}`);
+        }
+      }
+      return numbers.slice(0, 500);
+    }
+
+    function updateRoomGenerationPreview() {
+      const form = document.querySelector("#batchRoomForm");
+      const preview = document.getElementById("roomGenerationPreview");
+      if (!form || !preview) return;
+      const numbers = roomNumbersFromPattern(form);
+      preview.innerHTML = numbers.length
+        ? numbers.slice(0, 16).map((number) => `<span>${escapeHtml(number)}</span>`).join("") +
+          (numbers.length > 16 ? `<em>… 共 ${numbers.length} 间</em>` : "")
+        : "请填写生成规则";
+    }
+
+    function openBatchRoomModal(buildingId) {
+      if (!guardLandlord()) return;
+      const building = getBuilding(buildingId);
+      if (!building) return;
+      openModal(`
+        <div class="modal-head">
+          <div>
+            <h2>批量生成房间号</h2>
+            <p>${escapeHtml(building.name)} · 系统会跳过已经存在的房号</p>
+          </div>
+          <button class="icon-close" onclick="closeModal()" aria-label="关闭">×</button>
+        </div>
+        <form id="batchRoomForm" onsubmit="generateRooms(event)">
+          <input type="hidden" name="buildingId" value="${escapeHtml(building.id)}">
+          <div class="modal-body">
+            <div class="form-grid">
+              <div class="field">
+                <label>起始楼层</label>
+                <input name="startFloor" type="number" min="1" max="99" value="1" oninput="updateRoomGenerationPreview()" required>
+              </div>
+              <div class="field">
+                <label>结束楼层</label>
+                <input name="endFloor" type="number" min="1" max="99" value="6" oninput="updateRoomGenerationPreview()" required>
+              </div>
+              <div class="field">
+                <label>每层房间数</label>
+                <input name="roomsPerFloor" type="number" min="1" max="100" value="4" oninput="updateRoomGenerationPreview()" required>
+              </div>
+              <div class="field">
+                <label>每层起始序号</label>
+                <input name="startIndex" type="number" min="1" max="999" value="1" oninput="updateRoomGenerationPreview()" required>
+              </div>
+              <div class="field">
+                <label>序号位数</label>
+                <select name="roomDigits" onchange="updateRoomGenerationPreview()">
+                  <option value="1">1 位（1、2、3）</option>
+                  <option value="2" selected>2 位（01、02、03）</option>
+                  <option value="3">3 位（001、002）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>房号前缀 <small>选填</small></label>
+                <input name="roomPrefix" maxlength="4" placeholder="例如：A" oninput="updateRoomGenerationPreview()">
+              </div>
+            </div>
+            <div class="form-section">
+              <div class="form-section-title">
+                <h3>生成预览</h3>
+                <span class="helper">起始楼层 1、结束楼层 6、每层 4 间，将生成 101–604</span>
+              </div>
+              <div class="room-generation-preview" id="roomGenerationPreview"></div>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button class="btn" type="button" onclick="closeModal()">取消</button>
+            <button class="btn primary" type="submit">确认生成</button>
+          </div>
+        </form>
+      `, "narrow");
+      window.setTimeout(updateRoomGenerationPreview, 0);
+    }
+
+    function generateRooms(event) {
+      event.preventDefault();
+      if (!guardLandlord()) return;
+      const form = event.target;
+      const buildingId = form.elements.buildingId.value;
+      const buildingRooms = state.rooms.filter((room) => room.buildingId === buildingId);
+      const existingNumbers = new Set(buildingRooms.map((room) => room.roomNo));
+      const numbers = roomNumbersFromPattern(form);
+      let created = 0;
+      let skipped = 0;
+      numbers.forEach((roomNo) => {
+        if (existingNumbers.has(roomNo)) {
+          skipped++;
+          return;
+        }
+        state.rooms.push({
+          id: uid("room"),
+          buildingId,
+          roomNo,
+          status: "vacant",
+          currentTenancy: null,
+          history: []
+        });
+        existingNumbers.add(roomNo);
+        created++;
+      });
+      if (!created) {
+        toast(skipped ? "这些房号已经存在，没有新增房间。" : "没有生成有效房号。");
+        return;
+      }
+      saveState();
+      closeModal();
+      renderView();
+      toast(`已生成 ${created} 个房间${skipped ? `，跳过 ${skipped} 个已有房号` : ""}。`);
+    }
+
+    function openRoomForm(buildingId) {
+      if (!guardLandlord()) return;
+      const building = getBuilding(buildingId);
+      if (!building) return;
+      openModal(`
+        <div class="modal-head">
+          <div>
+            <h2>添加单个房间</h2>
+            <p>${escapeHtml(building.name)} · 用于补充不规则房号</p>
+          </div>
+          <button class="icon-close" onclick="closeModal()" aria-label="关闭">×</button>
+        </div>
+        <form onsubmit="saveSingleRoom(event)">
+          <input type="hidden" name="buildingId" value="${escapeHtml(building.id)}">
+          <div class="modal-body">
+            <div class="field">
+              <label>房间号</label>
+              <input name="roomNo" maxlength="16" placeholder="例如：A-201、阁楼01" required>
+            </div>
+            <div class="helper" style="margin-top:10px;">新房间默认是空置状态，创建后可以办理入住。</div>
+          </div>
+          <div class="modal-foot">
+            <button class="btn" type="button" onclick="closeModal()">取消</button>
+            <button class="btn primary" type="submit">添加房间</button>
+          </div>
+        </form>
+      `, "narrow");
+    }
+
+    function saveSingleRoom(event) {
+      event.preventDefault();
+      if (!guardLandlord()) return;
+      const form = event.target;
+      const buildingId = form.elements.buildingId.value;
+      const roomNo = String(form.elements.roomNo.value || "").trim();
+      if (!roomNo) return;
+      if (state.rooms.some((room) => room.buildingId === buildingId && room.roomNo === roomNo)) {
+        toast("这个房间号已经存在。");
+        return;
+      }
+      state.rooms.push({
+        id: uid("room"),
+        buildingId,
+        roomNo,
+        status: "vacant",
+        currentTenancy: null,
+        history: []
+      });
+      saveState();
+      closeModal();
+      renderView();
+      toast(`房间 ${roomNo} 已添加。`);
+    }
+
+    function roomHistoryMarkup(room) {
+      if (!room.history?.length) {
+        return `<div class="helper">暂无历史入住记录</div>`;
+      }
+      return room.history.slice(0, 6).map((record) => `
+        <div class="detail-line">
+          <span>${escapeHtml(record.tenant || "历史租客")} · ${escapeHtml(record.phone || "")}</span>
+          <strong>${escapeHtml(dateLabel(record.moveInDate))} — ${escapeHtml(dateLabel(record.moveOutDate))}</strong>
+        </div>
+      `).join("");
+    }
+
+    function openRoomDetail(roomId) {
+      const room = getRoom(roomId);
+      if (!room) return;
+      const building = buildingForRoom(room);
+      const currentBill = billForRoom(room.id);
+      const tenancy = room.currentTenancy;
+      openModal(`
+        <div class="modal-head">
+          <div>
+            <h2>${escapeHtml(building?.name || "楼栋")} · ${escapeHtml(room.roomNo)}</h2>
+            <p>${room.status === "occupied" ? "已入住" : "空置"} · ${escapeHtml(building?.address || "")}</p>
+          </div>
+          <button class="icon-close" onclick="closeModal()" aria-label="关闭">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="detail-hero">
+            <div class="detail-hero-top">
+              <div>
+                <h3>${escapeHtml(room.roomNo)}</h3>
+                <p>${escapeHtml(building?.notes || building?.address || "")}</p>
+              </div>
+              <span class="status ${room.status === "occupied" ? "paid" : ""}">${room.status === "occupied" ? "已入住" : "空置待租"}</span>
+            </div>
+            <div class="detail-amount" style="font-family:${FONT};font-size:20px;letter-spacing:0;">
+              ${tenancy ? escapeHtml(tenancy.tenant) : "当前没有租客"}
+              <small style="font-size:11px;font-weight:400;color:rgba(255,255,255,.55);">
+                ${tenancy ? ` · 月租 ¥${money(tenancy.rent)}` : " · 可办理入住"}
+              </small>
+            </div>
+          </div>
+          <div class="detail-grid">
+            <div class="detail-block">
+              <h4>当前入住信息</h4>
+              ${tenancy ? `
+                <div class="detail-line"><span>租客</span><strong>${escapeHtml(tenancy.tenant)}</strong></div>
+                <div class="detail-line"><span>联系电话</span><strong>${escapeHtml(tenancy.phone || "未填写")}</strong></div>
+                <div class="detail-line"><span>入住日期</span><strong>${escapeHtml(dateLabel(tenancy.moveInDate))}</strong></div>
+                <div class="detail-line"><span>月租金额</span><strong>¥${money(tenancy.rent)}</strong></div>
+                <div class="detail-line"><span>押金</span><strong>¥${money(tenancy.deposit)}</strong></div>
+              ` : `<div class="empty" style="min-height:125px;padding:10px;">当前空置，可办理入住。</div>`}
+            </div>
+            <div class="detail-block">
+              <h4>历史入住记录</h4>
+              ${roomHistoryMarkup(room)}
+            </div>
+          </div>
+          <div class="detail-block" style="margin-top:12px;">
+            <h4>本月账单</h4>
+            ${currentBill ? `
+              <div class="detail-line"><span>${escapeHtml(periodLabel(currentBill.period))}</span><strong>¥${money(billTotal(currentBill))} · ${currentBill.status === "paid" ? "已收" : "待收"}</strong></div>
+            ` : `<div class="helper">当前账期尚未录入账单。</div>`}
+          </div>
+        </div>
+        <div class="modal-foot">
+          ${currentRole === "admin" ? `
+            <div class="readonly-lock" style="margin-right:auto;">只读模式 · 不可修改</div>
+            <button class="btn" onclick="closeModal()">关闭</button>
+          ` : room.status === "occupied" ? `
+            <button class="btn danger" onclick="openMoveOutModal('${room.id}')">办理搬走</button>
+            <button class="btn" onclick="openMoveInModal('${room.id}', true)">编辑入住资料</button>
+            <button class="btn" onclick="openBillForm('${room.id}', '${currentBill?.id || ""}')">${currentBill ? "编辑账单" : "录入账单"}</button>
+          ` : `
+            <button class="btn primary" onclick="openMoveInModal('${room.id}', false)">办理入住</button>
+          `}
+        </div>
+      `, "wide");
+    }
+
+    function openMoveInModal(roomId, editMode = false) {
+      if (!guardLandlord()) return;
+      const room = getRoom(roomId);
+      if (!room) return;
+      const building = buildingForRoom(room);
+      const tenancy = editMode ? room.currentTenancy : null;
+      openModal(`
+        <div class="modal-head">
+          <div>
+            <h2>${editMode ? "编辑入住资料" : "办理入住"}</h2>
+            <p>${escapeHtml(building?.name || "")} · ${escapeHtml(room.roomNo)}</p>
+          </div>
+          <button class="icon-close" onclick="closeModal()" aria-label="关闭">×</button>
+        </div>
+        <form onsubmit="saveMoveIn(event)">
+          <input type="hidden" name="roomId" value="${escapeHtml(room.id)}">
+          <input type="hidden" name="editMode" value="${editMode ? "1" : "0"}">
+          <div class="modal-body">
+            <div class="form-grid">
+              <div class="field">
+                <label>租客姓名</label>
+                <input name="tenant" value="${escapeHtml(tenancy?.tenant || "")}" maxlength="30" required>
+              </div>
+              <div class="field">
+                <label>联系电话</label>
+                <input name="phone" value="${escapeHtml(tenancy?.phone || "")}" maxlength="30">
+              </div>
+              <div class="field">
+                <label>入住日期</label>
+                <input name="moveInDate" type="date" value="${escapeHtml(tenancy?.moveInDate || currentDateString())}" required>
+              </div>
+              <div class="field">
+                <label>月租金额（元）</label>
+                <input name="rent" type="number" min="0" step="0.01" value="${escapeHtml(tenancy?.rent ?? building?.defaultRent ?? 0)}" required>
+              </div>
+              <div class="field">
+                <label>押金（元）</label>
+                <input name="deposit" type="number" min="0" step="0.01" value="${escapeHtml(tenancy?.deposit ?? 0)}">
+              </div>
+              <div class="field">
+                <label>入住备注 <small>选填</small></label>
+                <input name="tenancyNote" value="${escapeHtml(tenancy?.note || "")}" maxlength="100">
+              </div>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button class="btn" type="button" onclick="openRoomDetail('${room.id}')">取消</button>
+            <button class="btn primary" type="submit">${editMode ? "保存入住资料" : "确认入住"}</button>
+          </div>
+        </form>
+      `, "narrow");
+    }
+
+    function saveMoveIn(event) {
+      event.preventDefault();
+      if (!guardLandlord()) return;
+      const form = event.target;
+      const room = getRoom(form.elements.roomId.value);
+      if (!room) return;
+      const editMode = form.elements.editMode.value === "1";
+      if (!editMode && room.status === "occupied") {
+        toast("这个房间已经有租客，如更换租客请先办理搬走。");
+        return;
+      }
+      room.currentTenancy = {
+        tenant: String(form.elements.tenant.value || "").trim(),
+        phone: String(form.elements.phone.value || "").trim(),
+        moveInDate: form.elements.moveInDate.value,
+        rent: numberValue(form.elements.rent.value),
+        deposit: numberValue(form.elements.deposit.value),
+        note: String(form.elements.tenancyNote.value || "").trim()
+      };
+      room.status = "occupied";
+      saveState();
+      closeModal();
+      renderView();
+      toast(editMode ? "入住资料已更新。" : `${room.currentTenancy.tenant} 已办理入住。`);
+    }
+
+    function openMoveOutModal(roomId) {
+      if (!guardLandlord()) return;
+      const room = getRoom(roomId);
+      if (!room || !room.currentTenancy) return;
+      const building = buildingForRoom(room);
+      const unpaid = state.bills.filter((bill) => bill.roomId === room.id && bill.status === "unpaid");
+      openModal(`
+        <div class="modal-head">
+          <div>
+            <h2>办理搬走</h2>
+            <p>${escapeHtml(building?.name || "")} · ${escapeHtml(room.roomNo)} · ${escapeHtml(room.currentTenancy.tenant)}</p>
+          </div>
+          <button class="icon-close" onclick="closeModal()" aria-label="关闭">×</button>
+        </div>
+        <form onsubmit="saveMoveOut(event)">
+          <input type="hidden" name="roomId" value="${escapeHtml(room.id)}">
+          <div class="modal-body">
+            ${unpaid.length ? `<div class="form-alert">该房间还有 ${unpaid.length} 张未收账单。搬走后账单记录会保留，请继续跟进收款。</div>` : ""}
+            <div class="form-grid">
+              <div class="field">
+                <label>搬走日期</label>
+                <input name="moveOutDate" type="date" value="${currentDateString()}" required>
+              </div>
+              <div class="field">
+                <label>搬走备注 <small>选填</small></label>
+                <input name="moveOutNote" maxlength="100" placeholder="例如：已交接钥匙、押金已退">
+              </div>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button class="btn" type="button" onclick="openRoomDetail('${room.id}')">取消</button>
+            <button class="btn danger" type="submit">确认搬走</button>
+          </div>
+        </form>
+      `, "narrow");
+    }
+
+    function saveMoveOut(event) {
+      event.preventDefault();
+      if (!guardLandlord()) return;
+      const form = event.target;
+      const room = getRoom(form.elements.roomId.value);
+      if (!room || !room.currentTenancy) return;
+      const record = {
+        ...room.currentTenancy,
+        moveOutDate: form.elements.moveOutDate.value,
+        moveOutNote: String(form.elements.moveOutNote.value || "").trim()
+      };
+      room.history.unshift(record);
+      room.currentTenancy = null;
+      room.status = "vacant";
+      saveState();
+      closeModal();
+      renderView();
+      toast(`${record.tenant} 已办理搬走，房间恢复为空置。`);
+    }
+
+    function openBillForm(roomId = "", billId = "") {
+      if (!guardLandlord()) return;
+      if (!state.rooms.length) {
+        toast("请先新增楼栋并生成房间。");
+        openBuildingModal();
+        return;
+      }
+      const existingBill = billId ? state.bills.find((bill) => bill.id === billId) : null;
+      const formPeriod = existingBill?.period || currentPeriodFilter || defaultBillingPeriod();
+      const selectableRooms = existingBill
+        ? [getRoom(existingBill.roomId)].filter(Boolean)
+        : occupiedRooms().filter((room) => !billForRoom(room.id, formPeriod));
+      if (!selectableRooms.length) {
+        toast(occupiedRooms().length ? "当前账期的已入住房间都已经录入账单。" : "目前没有已入住的房间，请先办理入住。");
+        return;
+      }
+      const selectedRoomId = existingBill?.roomId || (selectableRooms.some((room) => room.id === roomId) ? roomId : selectableRooms[0].id);
+      const selectedRoom = getRoom(selectedRoomId) || selectableRooms[0];
+      const selectedBuilding = buildingForRoom(selectedRoom);
+      const previousBill = state.bills
+        .filter((bill) => bill.roomId === selectedRoom.id)
+        .sort((a, b) => String(b.period).localeCompare(String(a.period)))[0];
+      const draft = existingBill || {
+        period: formPeriod,
+        meterDate: monthEndDate(formPeriod),
+        dueDate: dueDateFor(formPeriod, selectedBuilding?.dueDay || 5),
+        rent: currentRent(selectedRoom),
+        waterPrev: previousBill?.waterCurrent || 0,
+        waterCurrent: "",
+        waterPrice: selectedBuilding?.waterPrice || 0,
+        electricPrev: previousBill?.electricCurrent || 0,
+        electricCurrent: "",
+        electricPrice: selectedBuilding?.electricPrice || 0,
+        customFees: [],
+        status: "unpaid",
+        note: `付款时请备注：${selectedRoom.roomNo} + ${Number(formPeriod.split("-")[1])}月房租。`
+      };
+
+      openModal(`
+        <div class="modal-head">
+          <div>
+            <h2>${existingBill ? "编辑月度账单" : "录入月度账单"}</h2>
+            <p>水电预警仅显示在当前管理页面，不会写进图片</p>
+          </div>
+          <button class="icon-close" onclick="closeModal()" aria-label="关闭">×</button>
+        </div>
+        <form id="billForm" onsubmit="saveBill(event)">
+          <div class="modal-body">
+            <input type="hidden" name="billId" value="${escapeHtml(existingBill?.id || "")}">
+            <div class="form-grid">
+              <div class="field">
+                <label>房间</label>
+                <select name="roomId" onchange="applyRoomToBillForm(this.value)" required>
+                  ${selectableRooms.map((item) => `
+                    <option value="${escapeHtml(item.id)}" ${item.id === selectedRoom.id ? "selected" : ""}>
+                      ${escapeHtml(roomLabel(item))} · ${escapeHtml(item.currentTenancy?.tenant || "历史租客")}
+                    </option>
+                  `).join("")}
+                </select>
+              </div>
+              <div class="field">
+                <label>账期</label>
+                <input name="period" type="month" value="${escapeHtml(draft.period)}" onchange="syncBillDueDate(this.value)" required>
+              </div>
+              <div class="field">
+                <label>抄表日期</label>
+                <input name="meterDate" type="date" value="${escapeHtml(draft.meterDate || currentDateString())}" required>
+              </div>
+              <div class="field">
+                <label>付款截止日</label>
+                <input name="dueDate" type="date" value="${escapeHtml(draft.dueDate)}" required>
+              </div>
+              <div class="field full">
+                <label>本月房租（元）</label>
+                <input name="rent" type="number" min="0" step="0.01" value="${escapeHtml(draft.rent)}" oninput="updateBillPreview()" required>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title">
+                <h3>水电抄表</h3>
+                <span class="helper">上期读数已自动带入</span>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>水表上期读数</label>
+                  <input name="waterPrev" type="number" min="0" step="0.01" value="${escapeHtml(draft.waterPrev)}" oninput="updateBillPreview()" required>
+                </div>
+                <div class="field">
+                  <label>水表本期读数</label>
+                  <input name="waterCurrent" type="number" min="0" step="0.01" value="${escapeHtml(draft.waterCurrent)}" oninput="updateBillPreview()" required>
+                </div>
+                <div class="field">
+                  <label>水费单价（元 / 吨）</label>
+                  <input name="waterPrice" type="number" min="0" step="0.001" value="${escapeHtml(draft.waterPrice)}" oninput="updateBillPreview()" required>
+                </div>
+                <div class="field">
+                  <label>电表上期读数</label>
+                  <input name="electricPrev" type="number" min="0" step="0.01" value="${escapeHtml(draft.electricPrev)}" oninput="updateBillPreview()" required>
+                </div>
+                <div class="field">
+                  <label>电表本期读数</label>
+                  <input name="electricCurrent" type="number" min="0" step="0.01" value="${escapeHtml(draft.electricCurrent)}" oninput="updateBillPreview()" required>
+                </div>
+                <div class="field">
+                  <label>电费单价（元 / 度）</label>
+                  <input name="electricPrice" type="number" min="0" step="0.001" value="${escapeHtml(draft.electricPrice)}" oninput="updateBillPreview()" required>
+                </div>
+              </div>
+              <div class="form-alert normal" id="billWarningPreview">请输入本期水电读数。</div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title">
+                <h3>其他费用</h3>
+                <button class="btn small" type="button" onclick="addCustomFeeRow()">＋ 添加费用</button>
+              </div>
+              <div class="helper" style="margin-bottom:11px;">默认只有房租、水费、电费。其他费用需要在这里逐项添加。</div>
+              <div class="custom-fee-list" id="customFeeList">
+                ${(draft.customFees || []).map((fee) => customFeeRowHtml(fee)).join("")}
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="field">
+                <label>付款备注</label>
+                <textarea name="note" maxlength="160">${escapeHtml(draft.note || "")}</textarea>
+              </div>
+              <div class="form-summary">
+                <div class="summary-box">
+                  <span>水费</span>
+                  <strong id="waterSubtotal">¥0.00</strong>
+                </div>
+                <div class="summary-box">
+                  <span>电费</span>
+                  <strong id="electricSubtotal">¥0.00</strong>
+                </div>
+                <div class="summary-box">
+                  <span>本期合计</span>
+                  <strong id="billTotalPreview">¥0.00</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button class="btn" type="button" onclick="closeModal()">取消</button>
+            <button class="btn primary" type="submit">保存账单</button>
+          </div>
+        </form>
+      `, "wide");
+      window.setTimeout(updateBillPreview, 0);
+    }
+
+    function customFeeRowHtml(fee = {}) {
+      return `
+        <div class="custom-fee-row">
+          <input data-fee="name" value="${escapeHtml(fee.name || "")}" placeholder="费用名称" maxlength="30">
+          <input data-fee="amount" type="number" min="0" step="0.01" value="${escapeHtml(fee.amount ?? "")}" placeholder="金额" oninput="updateBillPreview()">
+          <input data-fee="note" value="${escapeHtml(fee.note || "")}" placeholder="备注（选填）" maxlength="40">
+          <button class="remove-fee" type="button" onclick="this.closest('.custom-fee-row').remove();updateBillPreview();" aria-label="删除费用">×</button>
+        </div>
+      `;
+    }
+
+    function addCustomFeeRow() {
+      if (!guardLandlord()) return;
+      const list = document.getElementById("customFeeList");
+      if (!list) return;
+      list.insertAdjacentHTML("beforeend", customFeeRowHtml());
+      const rows = list.querySelectorAll(".custom-fee-row");
+      const lastRow = rows[rows.length - 1];
+      if (lastRow) lastRow.querySelector('input[data-fee="name"]').focus();
+      updateBillPreview();
+    }
+
+    function applyRoomToBillForm(roomId) {
+      const room = getRoom(roomId);
+      const building = buildingForRoom(room);
+      const form = document.getElementById("billForm");
+      if (!room || !building || !form) return;
+      const previousBill = state.bills
+        .filter((bill) => bill.roomId === roomId)
+        .sort((a, b) => String(b.period).localeCompare(String(a.period)))[0];
+      form.elements.rent.value = currentRent(room);
+      form.elements.waterPrice.value = building.waterPrice;
+      form.elements.electricPrice.value = building.electricPrice;
+      if (!form.elements.billId.value) {
+        form.elements.waterPrev.value = previousBill?.waterCurrent || 0;
+        form.elements.electricPrev.value = previousBill?.electricCurrent || 0;
+        form.elements.note.value = `付款时请备注：${room.roomNo} + ${Number(form.elements.period.value.split("-")[1])}月房租。`;
+      }
+      syncBillDueDate(form.elements.period.value);
+      updateBillPreview();
+    }
+
+    function syncBillDueDate(period) {
+      const form = document.getElementById("billForm");
+      if (!form || !/^\d{4}-\d{2}$/.test(period)) return;
+      const room = getRoom(form.elements.roomId.value);
+      const building = buildingForRoom(room);
+      form.elements.dueDate.value = dueDateFor(period, building?.dueDay || 5);
+    }
+
+    function readBillForm() {
+      const form = document.getElementById("billForm");
+      if (!form) return null;
+      const customFees = [...form.querySelectorAll(".custom-fee-row")].map((row) => ({
+        id: uid("fee"),
+        name: row.querySelector('[data-fee="name"]').value.trim(),
+        amount: numberValue(row.querySelector('[data-fee="amount"]').value),
+        note: row.querySelector('[data-fee="note"]').value.trim()
+      })).filter((fee) => fee.name || fee.amount);
+      return {
+        billId: form.elements.billId.value,
+        roomId: form.elements.roomId.value,
+        period: form.elements.period.value,
+        meterDate: form.elements.meterDate.value,
+        dueDate: form.elements.dueDate.value,
+        rent: numberValue(form.elements.rent.value),
+        waterPrev: numberValue(form.elements.waterPrev.value),
+        waterCurrent: numberValue(form.elements.waterCurrent.value),
+        waterPrice: numberValue(form.elements.waterPrice.value),
+        electricPrev: numberValue(form.elements.electricPrev.value),
+        electricCurrent: numberValue(form.elements.electricCurrent.value),
+        electricPrice: numberValue(form.elements.electricPrice.value),
+        customFees,
+        note: form.elements.note.value.trim()
+      };
+    }
+
+    function updateBillPreview() {
+      const draft = readBillForm();
+      if (!draft) return;
+      const room = getRoom(draft.roomId);
+      const building = buildingForRoom(room);
+      const water = Math.max(0, draft.waterCurrent - draft.waterPrev);
+      const electric = Math.max(0, draft.electricCurrent - draft.electricPrev);
+      const waterSubtotal = water * draft.waterPrice;
+      const electricSubtotal = electric * draft.electricPrice;
+      const total = draft.rent + waterSubtotal + electricSubtotal + draft.customFees.reduce((sum, fee) => sum + numberValue(fee.amount), 0);
+      document.getElementById("waterSubtotal").textContent = `¥${money(waterSubtotal)}`;
+      document.getElementById("electricSubtotal").textContent = `¥${money(electricSubtotal)}`;
+      document.getElementById("billTotalPreview").textContent = `¥${money(total)}`;
+
+      const warningBox = document.getElementById("billWarningPreview");
+      if (!warningBox) return;
+      const alerts = [];
+      if (building && water > numberValue(building.waterWarning)) {
+        alerts.push(`用水 ${money(water, 0)} 吨，超过预警线 ${money(building.waterWarning, 0)} 吨`);
+      }
+      if (building && electric > numberValue(building.electricWarning)) {
+        alerts.push(`用电 ${money(electric, 0)} 度，超过预警线 ${money(building.electricWarning, 0)} 度`);
+      }
+      if (draft.waterCurrent < draft.waterPrev || draft.electricCurrent < draft.electricPrev) {
+        warningBox.className = "form-alert";
+        warningBox.textContent = "本期读数不能小于上期读数，请检查抄表数字。";
+      } else if (alerts.length) {
+        warningBox.className = "form-alert";
+        warningBox.textContent = `内部预警：${alerts.join("；")}。请核对读数后再保存。`;
+      } else {
+        warningBox.className = "form-alert normal";
+        warningBox.textContent = `本期用水 ${money(water, 0)} 吨，用电 ${money(electric, 0)} 度，未超过内部预警线。`;
+      }
+    }
+
+    function saveBill(event) {
+      event.preventDefault();
+      if (!guardLandlord()) return;
+      const draft = readBillForm();
+      if (!draft) return;
+      if (draft.waterCurrent < draft.waterPrev || draft.electricCurrent < draft.electricPrev) {
+        toast("本期读数不能小于上期读数。");
+        updateBillPreview();
+        return;
+      }
+      if (!draft.roomId || !draft.period || !draft.meterDate || !draft.dueDate) {
+        toast("请完整填写房间、账期和日期。");
+        return;
+      }
+      const duplicate = state.bills.find((bill) =>
+        bill.roomId === draft.roomId &&
+        bill.period === draft.period &&
+        bill.id !== draft.billId
+      );
+      if (duplicate) {
+        toast("这个房间在该账期已经有账单，请直接编辑原账单。");
+        return;
+      }
+      const existing = draft.billId ? state.bills.find((bill) => bill.id === draft.billId) : null;
+      const room = getRoom(draft.roomId);
+      const building = buildingForRoom(room);
+      if (!room || !building) {
+        toast("房间资料不存在，请重新选择。");
+        return;
+      }
+      const bill = {
+        ...(existing || {}),
+        id: existing?.id || uid("bill"),
+        roomId: draft.roomId,
+        buildingName: existing?.buildingName || building.name,
+        roomNo: existing?.roomNo || room.roomNo,
+        address: existing?.address || building.address,
+        tenantName: existing?.tenantName || room.currentTenancy?.tenant || "历史租客",
+        period: draft.period,
+        meterDate: draft.meterDate,
+        dueDate: draft.dueDate,
+        rent: draft.rent,
+        waterPrev: draft.waterPrev,
+        waterCurrent: draft.waterCurrent,
+        waterPrice: draft.waterPrice,
+        electricPrev: draft.electricPrev,
+        electricCurrent: draft.electricCurrent,
+        electricPrice: draft.electricPrice,
+        customFees: draft.customFees,
+        note: draft.note,
+        status: existing?.status || "unpaid",
+        paidAt: existing?.paidAt || "",
+        createdAt: existing?.createdAt || new Date().toISOString()
+      };
+      if (existing) {
+        state.bills = state.bills.map((item) => item.id === existing.id ? bill : item);
+      } else {
+        state.bills.push(bill);
+      }
+      saveState();
+      closeModal();
+      currentPeriodFilter = bill.period;
+      renderView();
+      toast(existing ? "账单已更新。" : "账单已保存，预警只在管理端显示。");
+    }
+
+    function openBillDetail(billId) {
+      if (!billId) {
+        toast("当前房间还没有账单。");
+        return;
+      }
+      const bill = state.bills.find((item) => item.id === billId);
+      if (!bill) return;
+      const context = billContext(bill);
+      const fees = billFees(bill);
+      const alerts = billAlerts(bill);
+      openModal(`
+        <div class="modal-head">
+          <div>
+            <h2>账单详情</h2>
+            <p>${escapeHtml(periodLabel(bill.period))} · ${escapeHtml(context.tenantName)}</p>
+          </div>
+          <button class="icon-close" onclick="closeModal()" aria-label="关闭">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="detail-hero">
+            <div class="detail-hero-top">
+              <div>
+                <h3>${escapeHtml(context.buildingName)} · ${escapeHtml(context.roomNo)}</h3>
+                <p>${escapeHtml(context.address)}</p>
+              </div>
+              <span class="status ${bill.status === "paid" ? "paid" : ""}">${bill.status === "paid" ? "已收" : "待收"}</span>
+            </div>
+            <div class="detail-amount"><small>¥</small>${money(billTotal(bill))}</div>
+          </div>
+
+          ${alerts.length ? `
+            <div class="form-alert" style="margin-top:14px;">
+              <strong>内部水电预警：</strong>${alerts.map((alert) => escapeHtml(alert.text)).join("；")}
+              <div class="helper" style="margin-top:5px;">此提醒不会出现在生成的账单图片中。</div>
+            </div>
+          ` : ""}
+
+          <div class="detail-grid">
+            <div class="detail-block">
+              <h4>水电抄表</h4>
+              <div class="detail-line"><span>水表读数</span><strong>${money(bill.waterPrev, 0)} → ${money(bill.waterCurrent, 0)}</strong></div>
+              <div class="detail-line"><span>本期用水</span><strong>${money(waterUsage(bill), 0)} 吨</strong></div>
+              <div class="detail-line"><span>水费单价</span><strong>¥${money(bill.waterPrice)} / 吨</strong></div>
+              <div class="detail-line"><span>电表读数</span><strong>${money(bill.electricPrev, 0)} → ${money(bill.electricCurrent, 0)}</strong></div>
+              <div class="detail-line"><span>本期用电</span><strong>${money(electricUsage(bill), 0)} 度</strong></div>
+              <div class="detail-line"><span>电费单价</span><strong>¥${money(bill.electricPrice)} / 度</strong></div>
+            </div>
+            <div class="detail-block">
+              <h4>费用明细</h4>
+              ${fees.map((fee) => `
+                <div class="detail-line">
+                  <span>${escapeHtml(fee.name)}${fee.usage ? `<span class="muted"> · ${escapeHtml(fee.usage)}</span>` : ""}</span>
+                  <strong>¥${money(fee.amount)}</strong>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="detail-block" style="margin-top:12px;">
+            <h4>账单信息</h4>
+            <div class="detail-line"><span>收款截止日</span><strong>${escapeHtml(dateLabel(bill.dueDate))}</strong></div>
+            <div class="detail-line"><span>抄表日期</span><strong>${escapeHtml(dateLabel(bill.meterDate))}</strong></div>
+            <div class="detail-line"><span>付款备注</span><strong>${escapeHtml(bill.note || "—")}</strong></div>
+            ${bill.status === "paid" ? `<div class="detail-line"><span>确认收款</span><strong>${escapeHtml(dateLabel(bill.paidAt?.slice(0, 10) || ""))}</strong></div>` : ""}
+          </div>
+        </div>
+        <div class="modal-foot">
+          ${currentRole === "admin" ? `
+            <div class="readonly-lock" style="margin-right:auto;">只读模式 · 不可修改</div>
+            <button class="btn" onclick="closeModal()">关闭</button>
+          ` : `
+            <button class="btn danger" onclick="deleteBill('${bill.id}')">删除账单</button>
+            <button class="btn danger" onclick="togglePaidStatus('${bill.id}')">${bill.status === "paid" ? "改回待收" : "标记已收"}</button>
+            <button class="btn" onclick="openBillForm('${bill.roomId}', '${bill.id}')">编辑账单</button>
+            <button class="btn primary" onclick="openImagePreview('${bill.id}')">生成图片</button>
+          `}
+        </div>
+      `, "wide");
+    }
+
+    function togglePaidStatus(billId) {
+      if (!guardLandlord()) return;
+      const bill = state.bills.find((item) => item.id === billId);
+      if (!bill) return;
+      bill.status = bill.status === "paid" ? "unpaid" : "paid";
+      bill.paidAt = bill.status === "paid" ? new Date().toISOString() : "";
+      saveState();
+      openBillDetail(bill.id);
+      renderView();
+      toast(bill.status === "paid" ? "已标记为收款完成。" : "已改回待收状态。");
+    }
+
+    function deleteBill(billId) {
+      if (!guardLandlord()) return;
+      const bill = state.bills.find((item) => item.id === billId);
+      if (!bill) return;
+      const context = billContext(bill);
+      if (!confirm(`确定删除“${context.buildingName} ${context.roomNo} ${periodLabel(bill.period)}”账单吗？`)) return;
+      state.bills = state.bills.filter((item) => item.id !== billId);
+      selectedBillIds.delete(billId);
+      saveState();
+      closeModal();
+      renderView();
+      toast("账单已删除。");
+    }
+
+    function saveSettings(event) {
+      event.preventDefault();
+      if (!guardLandlord()) return;
+      const values = new FormData(event.target);
+      state.settings = {
+        ...state.settings,
+        landlordName: String(values.get("landlordName") || "").trim(),
+        brandName: String(values.get("brandName") || "").trim(),
+        paymentInfo: String(values.get("paymentInfo") || "").trim(),
+        billNote: String(values.get("billNote") || "").trim(),
+        footerNote: String(values.get("footerNote") || "").trim()
+      };
+      saveState();
+      renderSettings();
+      toast("账单设置已保存。");
+    }
+
+    function exportDataBackup() {
+      if (!guardLandlord()) return;
+      state.settings.lastExportAt = new Date().toISOString();
+      saveState();
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `安心收租_数据备份_${currentDateString()}.json`;
+      anchor.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      renderSettings();
+      toast("数据备份已导出。");
+    }
+
+    function triggerImportBackup() {
+      if (!guardLandlord()) return;
+      document.getElementById("backupFileInput").click();
+    }
+
+    function importDataBackup(file) {
+      if (!guardLandlord() || !file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if ((!Array.isArray(parsed.buildings) && !Array.isArray(parsed.properties)) || !Array.isArray(parsed.bills)) {
+            throw new Error("invalid data");
+          }
+          if (!confirm("导入备份会覆盖当前数据，确定继续吗？")) return;
+          state = normalizeState(parsed);
+          saveState();
+          currentPeriodFilter = defaultBillingPeriod();
+          switchView("dashboard");
+          toast("备份数据已导入。");
+        } catch (error) {
+          console.error(error);
+          toast("备份文件格式不正确，未能导入。");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDemoData() {
+      if (!guardLandlord()) return;
+      if (!confirm("确定清空当前数据并恢复示例数据吗？此操作不可撤销。")) return;
+      state = createSeedData();
+      saveState();
+      currentPeriodFilter = defaultBillingPeriod();
+      selectedBillIds.clear();
+      switchView("dashboard");
+      toast("已恢复示例数据。");
+    }
+
+    function clearAllData() {
+      if (!guardLandlord()) return;
+      if (!confirm("确定清空全部楼栋、房间和账单吗？建议先导出备份。此操作不可撤销。")) return;
+      state = {
+        version: 2,
+        buildings: [],
+        rooms: [],
+        bills: [],
+        settings: { ...state.settings }
+      };
+      saveState();
+      currentPeriodFilter = defaultBillingPeriod();
+      selectedBillIds.clear();
+      switchView("dashboard");
+      toast("数据已清空，现在可以新增自己的楼栋。");
+    }
+
+    function drawRoundRect(ctx, x, y, width, height, radius) {
+      const r = Math.min(radius, width / 2, height / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + width, y, x + width, y + height, r);
+      ctx.arcTo(x + width, y + height, x, y + height, r);
+      ctx.arcTo(x, y + height, x, y, r);
+      ctx.arcTo(x, y, x + width, y, r);
+      ctx.closePath();
+    }
+
+    function drawFitText(ctx, text, x, y, maxWidth, size, weight = "400", color = "#000", family = FONT) {
+      let currentSize = size;
+      do {
+        ctx.font = `${weight} ${currentSize}px ${family}`;
+        currentSize -= 1;
+      } while (ctx.measureText(String(text)).width > maxWidth && currentSize > 12);
+      ctx.fillStyle = color;
+      ctx.fillText(String(text), x, y);
+    }
+
+    function drawTextRight(ctx, text, x, y, size, weight = "400", color = "#000", family = FONT) {
+      ctx.textAlign = "right";
+      ctx.font = `${weight} ${size}px ${family}`;
+      ctx.fillStyle = color;
+      ctx.fillText(String(text), x, y);
+      ctx.textAlign = "left";
+    }
+
+    function createBillCanvas(bill) {
+      const context = billContext(bill);
+      const fees = billFees(bill);
+      const extraRows = Math.max(0, fees.length - 3);
+      const W = 1080;
+      const H = 1480 + extraRows * 50;
+      const scale = 2;
+      const canvas = document.createElement("canvas");
+      canvas.width = W * scale;
+      canvas.height = H * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(scale, scale);
+      ctx.textBaseline = "alphabetic";
+
+      ctx.fillStyle = "#e8ede8";
+      ctx.fillRect(0, 0, W, H);
+
+      const cardX = 42;
+      const cardY = 42;
+      const cardW = 996;
+      const cardH = H - 84;
+      ctx.save();
+      drawRoundRect(ctx, cardX, cardY, cardW, cardH, 34);
+      ctx.clip();
+      ctx.fillStyle = "#fbfaf5";
+      ctx.fillRect(cardX, cardY, cardW, cardH);
+
+      const heroGradient = ctx.createLinearGradient(0, cardY, cardW, 322);
+      heroGradient.addColorStop(0, "#183e36");
+      heroGradient.addColorStop(0.6, "#21493f");
+      heroGradient.addColorStop(1, "#2b5649");
+      ctx.fillStyle = heroGradient;
+      ctx.fillRect(cardX, cardY, cardW, 280);
+
+      ctx.strokeStyle = "rgba(255,255,255,0.07)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(1010, 340, 220, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(1010, 340, 320, 0, Math.PI * 2);
+      ctx.stroke();
+
+      drawRoundRect(ctx, 94, 86, 54, 54, 17);
+      ctx.fillStyle = "#d8c69b";
+      ctx.fill();
+      ctx.fillStyle = "#183e36";
+      ctx.textAlign = "center";
+      ctx.font = `700 28px ${SERIF}`;
+      ctx.fillText("租", 121, 123);
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `700 27px ${SERIF}`;
+      ctx.fillText(state.settings.brandName || "安心收租", 164, 116);
+      ctx.fillStyle = "rgba(255,255,255,0.48)";
+      ctx.font = `10px Arial`;
+      ctx.fillText("MONTHLY RENT STATEMENT", 166, 134);
+
+      drawRoundRect(ctx, 848, 88, 94, 42, 21);
+      ctx.fillStyle = "rgba(255,255,255,0.075)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.16)";
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(870, 109, 4, 0, Math.PI * 2);
+      ctx.fillStyle = "#e3cb90";
+      ctx.fill();
+      ctx.fillStyle = "#f1e5c3";
+      ctx.font = `600 14px ${FONT}`;
+      ctx.fillText(bill.status === "paid" ? "已收" : "待支付", 883, 114);
+
+      ctx.fillStyle = "#c7d9d0";
+      ctx.font = `500 17px ${FONT}`;
+      ctx.fillText(`${periodLabel(bill.period)} · 收款账单`, 94, 188);
+
+      const fullRoom = context.roomNo;
+      const headerTitle = `${context.buildingName} · ${context.roomNo}`;
+      drawFitText(ctx, headerTitle, 94, 238, 760, 43, "700", "#ffffff", SERIF);
+      drawFitText(ctx, context.address || "", 94, 270, 750, 13, "400", "rgba(255,255,255,0.48)", FONT);
+
+      drawTextRight(ctx, "费用周期", 936, 202, 13, "400", "rgba(255,255,255,0.50)");
+      drawTextRight(ctx, periodLabel(bill.period), 936, 230, 18, "500", "#ffffff", FONT);
+
+      const innerX = 94;
+      const innerW = 892;
+      const infoY = 364;
+      const infoW = (innerW - 26) / 3;
+      const infoData = [
+        ["租住人", context.tenantName || "未填写"],
+        ["房间位置", fullRoom || "未填写"],
+        ["本期抄表日", dateLabel(bill.meterDate)]
+      ];
+      infoData.forEach((item, index) => {
+        const x = innerX + index * (infoW + 13);
+        drawRoundRect(ctx, x, infoY, infoW, 86, 17);
+        ctx.fillStyle = "#fffefa";
+        ctx.fill();
+        ctx.strokeStyle = "#e5e4dc";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = "#86908b";
+        ctx.font = `13px ${FONT}`;
+        ctx.fillText(item[0], x + 20, infoY + 31);
+        drawFitText(ctx, item[1], x + 20, infoY + 61, infoW - 38, 18, "600", "#263b34", FONT);
+      });
+
+      const amountY = 483;
+      const amountGradient = ctx.createLinearGradient(innerX, amountY, innerX + innerW, amountY + 154);
+      amountGradient.addColorStop(0, "#edf4ee");
+      amountGradient.addColorStop(1, "#e3eee6");
+      drawRoundRect(ctx, innerX, amountY, innerW, 154, 22);
+      ctx.fillStyle = amountGradient;
+      ctx.fill();
+      ctx.strokeStyle = "#dce7df";
+      ctx.stroke();
+      ctx.fillStyle = "#5e7069";
+      ctx.font = `15px ${FONT}`;
+      ctx.fillText("本期应缴合计", innerX + 31, amountY + 40);
+      ctx.fillStyle = "#173f35";
+      ctx.font = `750 54px Arial`;
+      const amountText = money(billTotal(bill));
+      const amountWidth = ctx.measureText(amountText).width;
+      ctx.font = `600 25px ${FONT}`;
+      ctx.fillText("¥", innerX + 31, amountY + 106);
+      ctx.font = `750 54px Arial`;
+      ctx.fillText(amountText, innerX + 31 + Math.max(26, amountWidth * 0.1), amountY + 107);
+
+      drawRoundRect(ctx, 810, amountY + 27, 135, 100, 16);
+      ctx.fillStyle = "#1d473c";
+      ctx.fill();
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(255,255,255,0.58)";
+      ctx.font = `11px ${FONT}`;
+      ctx.fillText("请于此前付款", 877, amountY + 52);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `600 18px Arial`;
+      ctx.fillText(dateLabel(bill.dueDate), 877, amountY + 79);
+      ctx.textAlign = "left";
+
+      const sectionY = 687;
+      ctx.fillStyle = "#233a32";
+      ctx.font = `700 21px ${FONT}`;
+      ctx.fillText("费用明细", 94, sectionY);
+      drawTextRight(ctx, `共 ${fees.length} 项`, 986, sectionY, 12, "400", "#99a29e");
+
+      const tableY = 715;
+      drawRoundRect(ctx, innerX, tableY, innerW, 42, 12);
+      ctx.fillStyle = "#f0f0e9";
+      ctx.fill();
+      ctx.fillStyle = "#808a85";
+      ctx.font = `12px ${FONT}`;
+      ctx.fillText("收费项目", 112, tableY + 26);
+      ctx.fillText("计费说明", 530, tableY + 26);
+      drawTextRight(ctx, "金额（元）", 966, tableY + 26, 12, "500", "#808a85");
+
+      const rowsY = tableY + 42;
+      const rowH = 50;
+      fees.forEach((fee, index) => {
+        const y = rowsY + index * rowH;
+        if (index < fees.length - 1) {
+          ctx.strokeStyle = "#ecebe5";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(110, y + rowH);
+          ctx.lineTo(966, y + rowH);
+          ctx.stroke();
+        }
+        drawFitText(ctx, fee.name, 112, y + 31, 250, 16, "650", "#31433d", FONT);
+        if (fee.usage) {
+          ctx.fillStyle = "#a0a7a3";
+          ctx.font = `11px ${FONT}`;
+          ctx.fillText(`用量 ${fee.usage}`, 190, y + 31);
+        }
+        drawFitText(ctx, fee.description || "", 530, y + 31, 320, 14, "400", "#495b54", FONT);
+        drawTextRight(ctx, money(fee.amount), 966, y + 31, 16, "650", "#1e352e", FONT);
+      });
+
+      const feeEnd = rowsY + fees.length * rowH;
+      const meterTitleY = feeEnd + 34;
+      ctx.fillStyle = "#233a32";
+      ctx.font = `700 20px ${FONT}`;
+      ctx.fillText("本期抄表", 94, meterTitleY);
+      drawTextRight(ctx, "请核对起止读数", 986, meterTitleY, 12, "400", "#99a29e");
+
+      const meterY = meterTitleY + 18;
+      const meterW = (innerW - 14) / 2;
+      const meterCards = [
+        {
+          title: "水表",
+          usage: `${money(waterUsage(bill), 0)} 吨`,
+          reading: `上期 ${money(bill.waterPrev, 0)}　本期 ${money(bill.waterCurrent, 0)}`,
+          price: `¥${money(bill.waterPrice)} / 吨`,
+          icon: "water"
+        },
+        {
+          title: "电表",
+          usage: `${money(electricUsage(bill), 0)} 度`,
+          reading: `上期 ${money(bill.electricPrev, 0)}　本期 ${money(bill.electricCurrent, 0)}`,
+          price: `¥${money(bill.electricPrice)} / 度`,
+          icon: "electric"
+        }
+      ];
+      meterCards.forEach((meter, index) => {
+        const x = innerX + index * (meterW + 14);
+        drawRoundRect(ctx, x, meterY, meterW, 105, 18);
+        ctx.fillStyle = "#fffefa";
+        ctx.fill();
+        ctx.strokeStyle = "#e4e5de";
+        ctx.stroke();
+
+        drawRoundRect(ctx, x + 17, meterY + 27, 50, 50, 15);
+        ctx.fillStyle = "#e7f1eb";
+        ctx.fill();
+        ctx.strokeStyle = "#215344";
+        ctx.lineWidth = 1.8;
+        if (meter.icon === "water") {
+          ctx.beginPath();
+          ctx.moveTo(x + 42, meterY + 37);
+          ctx.bezierCurveTo(x + 29, meterY + 52, x + 29, meterY + 66, x + 42, meterY + 67);
+          ctx.bezierCurveTo(x + 55, meterY + 66, x + 55, meterY + 52, x + 42, meterY + 37);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(x + 46, meterY + 38);
+          ctx.lineTo(x + 33, meterY + 55);
+          ctx.lineTo(x + 42, meterY + 55);
+          ctx.lineTo(x + 39, meterY + 69);
+          ctx.lineTo(x + 53, meterY + 50);
+          ctx.lineTo(x + 44, meterY + 50);
+          ctx.closePath();
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#263c35";
+        ctx.font = `650 16px ${FONT}`;
+        ctx.fillText(meter.title, x + 82, meterY + 34);
+        ctx.fillStyle = "#89938e";
+        ctx.font = `11px ${FONT}`;
+        ctx.fillText(meter.reading, x + 82, meterY + 57);
+        ctx.fillText(meter.price, x + 82, meterY + 76);
+
+        drawRoundRect(ctx, x + meterW - 108, meterY + 28, 91, 54, 12);
+        ctx.fillStyle = "#f3f0e6";
+        ctx.fill();
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#a09273";
+        ctx.font = `9px ${FONT}`;
+        ctx.fillText("本期用量", x + meterW - 62, meterY + 46);
+        ctx.fillStyle = "#755e2b";
+        ctx.font = `700 17px Arial`;
+        ctx.fillText(meter.usage, x + meterW - 62, meterY + 69);
+        ctx.textAlign = "left";
+      });
+
+      const noteY = meterY + 132;
+      drawRoundRect(ctx, innerX, noteY, innerW, 88, 18);
+      ctx.fillStyle = "#f2f1e9";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(innerX + 43, noteY + 44, 21, 0, Math.PI * 2);
+      ctx.fillStyle = "#d9c89f";
+      ctx.fill();
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#2e473e";
+      ctx.font = `700 20px ${SERIF}`;
+      ctx.fillText("付", innerX + 43, noteY + 51);
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#344a42";
+      ctx.font = `650 13px ${FONT}`;
+      drawFitText(ctx, bill.note || `付款时请备注：${fullRoom} + 房租。`, innerX + 79, noteY + 34, innerW - 104, 13, "650", "#344a42", FONT);
+      ctx.fillStyle = "#7b8781";
+      ctx.font = `11px ${FONT}`;
+      drawFitText(ctx, state.settings.billNote || "如对账单有疑问，请于付款前联系房东确认。", innerX + 79, noteY + 58, innerW - 104, 11, "400", "#7b8781", FONT);
+
+      const footerLineY = noteY + 122;
+      ctx.strokeStyle = "#e7e6df";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(innerX, footerLineY);
+      ctx.lineTo(986, footerLineY);
+      ctx.stroke();
+
+      const footerY = footerLineY + 35;
+      ctx.fillStyle = "#31453e";
+      ctx.font = `650 14px ${FONT}`;
+      ctx.fillText("收款信息", 94, footerY);
+      ctx.fillStyle = "#7d8983";
+      ctx.font = `11px ${FONT}`;
+      drawFitText(ctx, state.settings.paymentInfo || "", 94, footerY + 22, 570, 11, "400", "#7d8983", FONT);
+
+      drawTextRight(ctx, "房东确认", 966, footerY, 11, "400", "#8e9893");
+      drawTextRight(ctx, state.settings.landlordName || "", 966, footerY + 26, 19, "700", "#33473f", SERIF);
+      drawTextRight(ctx, dateLabel(bill.createdAt?.slice(0, 10) || currentDateString()), 966, footerY + 46, 11, "400", "#8e9893");
+
+      ctx.fillStyle = "#acb2af";
+      ctx.font = `10px ${FONT}`;
+      ctx.textAlign = "center";
+      drawFitText(ctx, `${state.settings.brandName || "安心收租"} · 月 度 账 单 · ${state.settings.footerNote || ""}`, 540, footerY + 82, 720, 10, "400", "#acb2af", FONT);
+      ctx.textAlign = "left";
+
+      ctx.restore();
+      return canvas;
+    }
+
+    function billImageFilename(bill) {
+      const context = billContext(bill);
+      return sanitizeFilename(
+        `${bill.period}_${context.buildingName}_${context.roomNo}_收租账单.png`
+      );
+    }
+
+    function canvasToBlob(canvas) {
+      return new Promise((resolve) => {
+        canvas.toBlob((blob) => resolve(blob), "image/png");
+      });
+    }
+
+    function openImagePreview(billId) {
+      if (!guardLandlord()) return;
+      const bill = state.bills.find((item) => item.id === billId);
+      if (!bill) return;
+      const canvas = createBillCanvas(bill);
+      const dataUrl = canvas.toDataURL("image/png");
+      openModal(`
+        <div class="modal-head">
+          <div>
+            <h2>账单图片预览</h2>
+            <p>高清 PNG · 预警线不会出现在图片中</p>
+          </div>
+          <button class="icon-close" onclick="closeModal()" aria-label="关闭">×</button>
+        </div>
+        <div class="modal-body" style="background:#f1f3ee;">
+          <img class="image-preview" src="${dataUrl}" alt="账单图片预览">
+        </div>
+        <div class="modal-foot">
+          <button class="btn" onclick="closeModal()">关闭</button>
+          <a class="btn primary" href="${dataUrl}" download="${escapeHtml(billImageFilename(bill))}">下载图片</a>
+        </div>
+      `, "wide");
+    }
+
+    const crcTable = (() => {
+      const table = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        table[n] = c >>> 0;
+      }
+      return table;
+    })();
+
+    function crc32(bytes) {
+      let crc = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = crcTable[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    function writeU16(view, offset, value) {
+      view.setUint16(offset, value, true);
+    }
+
+    function writeU32(view, offset, value) {
+      view.setUint32(offset, value, true);
+    }
+
+    function createZip(files) {
+      const encoder = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+      const now = new Date();
+      const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | Math.floor(now.getSeconds() / 2);
+      const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+
+      files.forEach((file) => {
+        const nameBytes = encoder.encode(file.name);
+        const dataBytes = new Uint8Array(file.data);
+        const crc = crc32(dataBytes);
+        const local = new Uint8Array(30 + nameBytes.length);
+        const localView = new DataView(local.buffer);
+        writeU32(localView, 0, 0x04034b50);
+        writeU16(localView, 4, 20);
+        writeU16(localView, 6, 0x0800);
+        writeU16(localView, 8, 0);
+        writeU16(localView, 10, dosTime);
+        writeU16(localView, 12, dosDate);
+        writeU32(localView, 14, crc);
+        writeU32(localView, 18, dataBytes.length);
+        writeU32(localView, 22, dataBytes.length);
+        writeU16(localView, 26, nameBytes.length);
+        writeU16(localView, 28, 0);
+        local.set(nameBytes, 30);
+        localParts.push(local, dataBytes);
+
+        const central = new Uint8Array(46 + nameBytes.length);
+        const centralView = new DataView(central.buffer);
+        writeU32(centralView, 0, 0x02014b50);
+        writeU16(centralView, 4, 20);
+        writeU16(centralView, 6, 20);
+        writeU16(centralView, 8, 0x0800);
+        writeU16(centralView, 10, 0);
+        writeU16(centralView, 12, dosTime);
+        writeU16(centralView, 14, dosDate);
+        writeU32(centralView, 16, crc);
+        writeU32(centralView, 20, dataBytes.length);
+        writeU32(centralView, 24, dataBytes.length);
+        writeU16(centralView, 28, nameBytes.length);
+        writeU16(centralView, 30, 0);
+        writeU16(centralView, 32, 0);
+        writeU16(centralView, 34, 0);
+        writeU16(centralView, 36, 0);
+        writeU32(centralView, 38, 0);
+        writeU32(centralView, 42, offset);
+        central.set(nameBytes, 46);
+        centralParts.push(central);
+
+        offset += local.length + dataBytes.length;
+      });
+
+      const centralSize = centralParts.reduce((sum, part) => sum + part.length, 0);
+      const end = new Uint8Array(22);
+      const endView = new DataView(end.buffer);
+      writeU32(endView, 0, 0x06054b50);
+      writeU16(endView, 4, 0);
+      writeU16(endView, 6, 0);
+      writeU16(endView, 8, files.length);
+      writeU16(endView, 10, files.length);
+      writeU32(endView, 12, centralSize);
+      writeU32(endView, 16, offset);
+      writeU16(endView, 20, 0);
+
+      const totalSize = localParts.reduce((sum, part) => sum + part.length, 0) + centralSize + end.length;
+      const archive = new Uint8Array(totalSize);
+      let cursor = 0;
+      [...localParts, ...centralParts, end].forEach((part) => {
+        archive.set(part, cursor);
+        cursor += part.length;
+      });
+      return new Blob([archive], { type: "application/zip" });
+    }
+
+    async function batchDownloadImages() {
+      if (!guardLandlord()) return;
+      const bills = state.bills.filter((bill) => selectedBillIds.has(bill.id));
+      if (!bills.length) {
+        toast("请先选择要下载的账单。");
+        return;
+      }
+      const button = document.getElementById("batchDownloadButton");
+      if (button) {
+        button.disabled = true;
+        button.textContent = "正在生成…";
+      }
+      try {
+        const files = [];
+        for (let index = 0; index < bills.length; index++) {
+          const bill = bills[index];
+          const canvas = createBillCanvas(bill);
+          const blob = await canvasToBlob(canvas);
+          const bytes = new Uint8Array(await blob.arrayBuffer());
+          files.push({
+            name: billImageFilename(bill),
+            data: bytes
+          });
+        }
+        const zip = createZip(files);
+        const url = URL.createObjectURL(zip);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = `安心收租_${currentPeriodFilter}_账单图片_${bills.length}张.zip`;
+        anchor.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1600);
+        toast(`已生成 ${bills.length} 张账单图片。`);
+      } catch (error) {
+        console.error(error);
+        toast("批量生成失败，请重试。");
+      } finally {
+        if (button) {
+          button.disabled = selectedBillIds.size === 0;
+          button.textContent = `批量下载${selectedBillIds.size ? ` (${selectedBillIds.size})` : ""}`;
+        }
+      }
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !document.getElementById("modalRoot").hidden) closeModal();
+    });
+
+    document.getElementById("modalRoot").addEventListener("click", (event) => {
+      if (event.target.id === "modalRoot") closeModal();
+    });
+
+    window.addEventListener("hashchange", () => {
+      const match = location.hash.match(/^#role=(landlord|admin)$/);
+      if (match && match[1] !== currentRole) enterApp(match[1]);
+      if (!match && currentRole) exitApp();
+    });
+
+    (function init() {
+      const match = location.hash.match(/^#role=(landlord|admin)$/);
+      if (match) {
+        enterApp(match[1]);
+      } else {
+        const savedRole = sessionStorage.getItem(ROLE_KEY);
+        if (savedRole === "landlord" || savedRole === "admin") {
+          enterApp(savedRole);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
