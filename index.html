@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
-  <title>安心收租 · 第一版</title>
+  <title>善J出租管理</title>
   <style>
     :root {
       --forest: #183f36;
@@ -339,7 +339,9 @@
     }
 
     .sidebar .brand-copy strong {
-      font-size: 22px;
+      font-size: 18px;
+      letter-spacing: 1px;
+      white-space: nowrap;
     }
 
     .sidebar .brand-copy small {
@@ -1087,13 +1089,35 @@
     }
 
     .building-rooms {
-      display: flex;
+      display: grid;
       max-height: 118px;
-      flex-wrap: wrap;
       gap: 7px;
       margin-top: 15px;
       padding: 2px 2px 4px;
       overflow: auto;
+    }
+
+    .floor-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .floor-label {
+      flex: 0 0 40px;
+      padding-top: 7px;
+      color: #8e9993;
+      font-family: "Arial", "Microsoft YaHei", sans-serif;
+      font-size: 10px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .floor-rooms {
+      display: flex;
+      flex: 1;
+      flex-wrap: wrap;
+      gap: 7px;
     }
 
     .room-tile {
@@ -1824,7 +1848,7 @@
       <div class="brand-lockup">
         <div class="brand-mark">租</div>
         <div class="brand-copy">
-          <strong>安心收租</strong>
+          <strong>善J出租管理</strong>
           <small>RENT MANAGEMENT</small>
         </div>
       </div>
@@ -1875,7 +1899,7 @@
       <div class="brand-lockup">
         <div class="brand-mark">租</div>
         <div class="brand-copy">
-          <strong>安心收租</strong>
+          <strong>善J出租管理</strong>
           <small>RENT MANAGEMENT</small>
         </div>
       </div>
@@ -1941,7 +1965,7 @@
 
     <section class="workspace">
       <header class="topbar">
-        <div class="topbar-title">安心收租 / <strong id="topbarView">工作台</strong></div>
+        <div class="topbar-title">善J出租管理 / <strong id="topbarView">工作台</strong></div>
         <div class="topbar-actions">
           <span class="role-badge" id="roleBadge">房东 · 可管理</span>
           <button class="btn small" onclick="exitApp()">退出登录</button>
@@ -2069,7 +2093,6 @@
             name: "云栖花园 · 3栋",
             address: "杭州市西湖区云栖路 88 号",
             notes: "电梯房，水电表位于公共井道内。",
-            defaultRent: 3800,
             waterPrice: 4.2,
             electricPrice: 0.65,
             waterWarning: 100,
@@ -2081,7 +2104,6 @@
             name: "湖畔公寓 · 1栋",
             address: "杭州市滨江区湖畔路 16 号",
             notes: "公寓楼，独立电表。",
-            defaultRent: 5200,
             waterPrice: 4.5,
             electricPrice: 0.72,
             waterWarning: 100,
@@ -2093,7 +2115,6 @@
             name: "学府家园 · 6栋",
             address: "杭州市拱墅区学府街 39 号",
             notes: "合租及整租混合楼栋。",
-            defaultRent: 2600,
             waterPrice: 4.2,
             electricPrice: 0.65,
             waterWarning: 80,
@@ -2102,11 +2123,12 @@
           }
         ],
         rooms: [
-          { id: "room_demo_101", buildingId: "building_demo_1", roomNo: "1201", status: "vacant", currentTenancy: null, history: [] },
+          { id: "room_demo_101", buildingId: "building_demo_1", roomNo: "1201", floor: "12", status: "vacant", currentTenancy: null, history: [] },
           {
             id: "room_demo_102",
             buildingId: "building_demo_1",
             roomNo: "1202",
+            floor: "12",
             status: "occupied",
             currentTenancy: {
               tenant: "林女士",
@@ -2127,6 +2149,7 @@
             id: "room_demo_103",
             buildingId: "building_demo_1",
             roomNo: "1203",
+            floor: "12",
             status: "occupied",
             currentTenancy: {
               tenant: "张先生",
@@ -2143,15 +2166,16 @@
             },
             history: []
           },
-          { id: "room_demo_104", buildingId: "building_demo_1", roomNo: "1204", status: "vacant", currentTenancy: null, history: [] },
-          { id: "room_demo_201", buildingId: "building_demo_2", roomNo: "801", status: "vacant", currentTenancy: null, history: [] },
-          { id: "room_demo_202", buildingId: "building_demo_2", roomNo: "802", status: "vacant", currentTenancy: null, history: [] },
-          { id: "room_demo_203", buildingId: "building_demo_2", roomNo: "803", status: "vacant", currentTenancy: null, history: [] },
-          { id: "room_demo_204", buildingId: "building_demo_2", roomNo: "804", status: "vacant", currentTenancy: null, history: [] },
+          { id: "room_demo_104", buildingId: "building_demo_1", roomNo: "1204", floor: "12", status: "vacant", currentTenancy: null, history: [] },
+          { id: "room_demo_201", buildingId: "building_demo_2", roomNo: "801", floor: "8", status: "vacant", currentTenancy: null, history: [] },
+          { id: "room_demo_202", buildingId: "building_demo_2", roomNo: "802", floor: "8", status: "vacant", currentTenancy: null, history: [] },
+          { id: "room_demo_203", buildingId: "building_demo_2", roomNo: "803", floor: "8", status: "vacant", currentTenancy: null, history: [] },
+          { id: "room_demo_204", buildingId: "building_demo_2", roomNo: "804", floor: "8", status: "vacant", currentTenancy: null, history: [] },
           {
             id: "room_demo_205",
             buildingId: "building_demo_2",
             roomNo: "805",
+            floor: "8",
             status: "occupied",
             currentTenancy: {
               tenant: "周先生",
@@ -2168,11 +2192,12 @@
             },
             history: []
           },
-          { id: "room_demo_206", buildingId: "building_demo_2", roomNo: "806", status: "vacant", currentTenancy: null, history: [] },
+          { id: "room_demo_206", buildingId: "building_demo_2", roomNo: "806", floor: "8", status: "vacant", currentTenancy: null, history: [] },
           {
             id: "room_demo_301",
             buildingId: "building_demo_3",
             roomNo: "301",
+            floor: "3",
             status: "occupied",
             currentTenancy: {
               tenant: "王女士",
@@ -2189,9 +2214,9 @@
             },
             history: []
           },
-          { id: "room_demo_302", buildingId: "building_demo_3", roomNo: "302", status: "vacant", currentTenancy: null, history: [] },
-          { id: "room_demo_303", buildingId: "building_demo_3", roomNo: "303", status: "vacant", currentTenancy: null, history: [] },
-          { id: "room_demo_304", buildingId: "building_demo_3", roomNo: "304", status: "vacant", currentTenancy: null, history: [] }
+          { id: "room_demo_302", buildingId: "building_demo_3", roomNo: "302", floor: "3", status: "vacant", currentTenancy: null, history: [] },
+          { id: "room_demo_303", buildingId: "building_demo_3", roomNo: "303", floor: "3", status: "vacant", currentTenancy: null, history: [] },
+          { id: "room_demo_304", buildingId: "building_demo_3", roomNo: "304", floor: "3", status: "vacant", currentTenancy: null, history: [] }
         ],
         bills: [
           {
@@ -2199,6 +2224,7 @@
             roomId: "room_demo_102",
             buildingName: "云栖花园 · 3栋",
             roomNo: "1202",
+            floor: "12",
             address: "杭州市西湖区云栖路 88 号",
             tenantName: "林女士",
             tenantPhone: "138 0000 1202",
@@ -2227,6 +2253,7 @@
             roomId: "room_demo_205",
             buildingName: "湖畔公寓 · 1栋",
             roomNo: "805",
+            floor: "8",
             address: "杭州市滨江区湖畔路 16 号",
             tenantName: "周先生",
             tenantPhone: "139 0000 0805",
@@ -2253,6 +2280,7 @@
             roomId: "room_demo_301",
             buildingName: "学府家园 · 6栋",
             roomNo: "301",
+            floor: "3",
             address: "杭州市拱墅区学府街 39 号",
             tenantName: "王女士",
             tenantPhone: "137 0000 0301",
@@ -2279,7 +2307,7 @@
         ],
         settings: {
           landlordName: "陈先生",
-          brandName: "安心收租",
+          brandName: "善J出租管理",
           paymentInfo: "微信转账 / 银行卡转账",
           billNote: "如对账单有疑问，请于付款前联系房东确认。",
           footerNote: "本账单由系统生成，金额以实际核验为准",
@@ -2301,7 +2329,6 @@
           name: `${property.name || "未命名小区"} · ${property.building || ""}`.trim(),
           address: property.address || "",
           notes: "由第一版房屋资料迁移",
-          defaultRent: numberValue(property.rent),
           waterPrice: numberValue(property.waterPrice),
           electricPrice: numberValue(property.electricPrice),
           waterWarning: numberValue(property.waterWarning || 100),
@@ -2331,6 +2358,7 @@
 
       rooms = rooms.map((room) => ({
         ...room,
+        floor: room.floor ?? inferFloor(room.roomNo),
         status: room.currentTenancy ? "occupied" : "vacant",
         currentTenancy: room.currentTenancy || null,
         history: Array.isArray(room.history) ? room.history : []
@@ -2344,6 +2372,7 @@
           roomId: bill.roomId || bill.propertyId,
           buildingName: bill.buildingName || building?.name || "",
           roomNo: bill.roomNo || room?.roomNo || "",
+          floor: bill.floor || room?.floor || inferFloor(room?.roomNo),
           address: bill.address || building?.address || "",
           tenantName: bill.tenantName || room?.currentTenancy?.tenant || "",
           tenantPhone: bill.tenantPhone || room?.currentTenancy?.phone || "",
@@ -2353,12 +2382,16 @@
         };
       });
 
+      const settings = { ...seed.settings, ...(data.settings || {}) };
+      if (settings.brandName === "安心收租" || settings.brandName === "善J出租屋管理") {
+        settings.brandName = "善J出租管理";
+      }
       return {
         version: 2,
         buildings,
         rooms,
         bills,
-        settings: { ...seed.settings, ...(data.settings || {}) }
+        settings
       };
     }
 
@@ -2562,13 +2595,41 @@
       return room ? getBuilding(room.buildingId) : null;
     }
 
+    function inferFloor(roomNo) {
+      const digits = String(roomNo || "").replace(/\D/g, "");
+      if (digits.length < 3) return "";
+      return String(Number(digits.slice(0, -2)));
+    }
+
+    function roomFloorLabel(room) {
+      const floor = String(room?.floor ?? inferFloor(room?.roomNo) ?? "").trim();
+      return floor ? `${floor}层` : "未标楼层";
+    }
+
+    function groupRoomsByFloor(rooms) {
+      const groups = rooms.reduce((result, room) => {
+        const label = roomFloorLabel(room);
+        if (!result[label]) result[label] = [];
+        result[label].push(room);
+        return result;
+      }, {});
+      return Object.entries(groups).sort(([labelA], [labelB]) => {
+        const numberA = Number.parseInt(labelA, 10);
+        const numberB = Number.parseInt(labelB, 10);
+        if (Number.isFinite(numberA) && Number.isFinite(numberB)) return numberA - numberB;
+        if (Number.isFinite(numberA)) return -1;
+        if (Number.isFinite(numberB)) return 1;
+        return labelA.localeCompare(labelB, "zh-CN");
+      });
+    }
+
     function roomLabel(room) {
       const building = buildingForRoom(room);
-      return `${building?.name || "未知楼栋"} · ${room?.roomNo || "未编号"}`;
+      return `${building?.name || "未知楼栋"} · ${roomFloorLabel(room)} · ${room?.roomNo || "未编号"}`;
     }
 
     function currentRent(room) {
-      return numberValue(room?.currentTenancy?.rent ?? buildingForRoom(room)?.defaultRent);
+      return numberValue(room?.currentTenancy?.rent);
     }
 
     function occupiedRooms() {
@@ -2583,6 +2644,7 @@
         building,
         buildingName: bill.buildingName || building?.name || "未知楼栋",
         roomNo: bill.roomNo || room?.roomNo || "未编号",
+        floor: bill.floor || room?.floor || inferFloor(room?.roomNo),
         address: bill.address || building?.address || "",
         tenantName: bill.tenantName || room?.currentTenancy?.tenant || "历史租客",
         tenantPhone: bill.tenantPhone || room?.currentTenancy?.phone || "",
@@ -2795,7 +2857,7 @@
           ${alerts.map((alert) => `
             <div class="alert-item">
               <div class="alert-item-head">
-                <strong>${escapeHtml(alert.context.buildingName)} · ${escapeHtml(alert.context.roomNo)}</strong>
+                <strong>${escapeHtml(alert.context.buildingName)} · ${alert.context.floor ? `${escapeHtml(alert.context.floor)}层 · ` : ""}${escapeHtml(alert.context.roomNo)}</strong>
                 <button class="btn text" onclick="openBillDetail('${alert.bill.id}')">查看</button>
               </div>
               <p>${escapeHtml(alert.context.tenantName)} · ${escapeHtml(periodLabel(currentPeriodFilter))}</p>
@@ -2846,7 +2908,7 @@
                       </td>
                     ` : ""}
                     <td class="house-cell">
-                      <strong>${escapeHtml(context.buildingName)} · ${escapeHtml(context.roomNo)}</strong>
+                      <strong>${escapeHtml(context.buildingName)} · ${context.floor ? `${escapeHtml(context.floor)}层 · ` : ""}${escapeHtml(context.roomNo)}</strong>
                       <span>${escapeHtml(context.tenantName)} · ${escapeHtml(context.address)}</span>
                       ${alerts.length ? `<span class="inline-warning">${currentRole === "admin" ? "用量异常" : "水电用量异常"}</span>` : ""}
                     </td>
@@ -2905,12 +2967,12 @@
                   <div class="property-address">${escapeHtml(building.address || "未填写详细地址")}${building.notes ? `<br><span style="color:#9aa39f;">${escapeHtml(building.notes)}</span>` : ""}</div>
                   <div class="property-metrics">
                     <div class="metric">
-                      <span>默认月租</span>
-                      <strong>¥${money(building.defaultRent)}</strong>
+                      <span>水费单价</span>
+                      <strong>¥${money(building.waterPrice)} / 吨</strong>
                     </div>
                     <div class="metric">
-                      <span>水电单价</span>
-                      <strong>¥${money(building.waterPrice)} / ¥${money(building.electricPrice)}</strong>
+                      <span>电费单价</span>
+                      <strong>¥${money(building.electricPrice)} / 度</strong>
                     </div>
                     ${currentRole === "landlord" ? `
                       <div class="metric">
@@ -2924,23 +2986,30 @@
                     ` : ""}
                   </div>
                   <div class="building-rooms">
-                    ${buildingRooms.length ? buildingRooms.map((room) => `
-                      <button class="room-tile ${room.status}" onclick="openRoomDetail('${room.id}')">
-                        <strong>${escapeHtml(room.roomNo)}</strong>
-                        <span>${room.status === "occupied" ? escapeHtml(room.currentTenancy?.tenant || "已入住") : "空置"}</span>
-                      </button>
+                    ${buildingRooms.length ? groupRoomsByFloor(buildingRooms).map(([floor, rooms]) => `
+                      <div class="floor-group">
+                        <span class="floor-label">${escapeHtml(floor)}</span>
+                        <div class="floor-rooms">
+                          ${rooms.map((room) => `
+                            <button class="room-tile ${room.status}" onclick="openRoomDetail('${room.id}')">
+                              <strong>${escapeHtml(room.roomNo)}</strong>
+                              <span>${room.status === "occupied" ? escapeHtml(room.currentTenancy?.tenant || "已入住") : "空置"}</span>
+                            </button>
+                          `).join("")}
+                        </div>
+                      </div>
                     `).join("") : `
                       <div class="room-empty-note">还没有房间号，请先批量生成。</div>
                     `}
                   </div>
-                  ${buildingRooms.length ? `<div class="helper" style="margin-top:9px;">点击房间号可办理入住、搬走或录入账单。</div>` : ""}
+                  ${buildingRooms.length ? `<div class="helper" style="margin-top:9px;">月租金额在办理入住时填写；点击房间可查看或修改楼层和房号。</div>` : ""}
                   <div class="property-card-foot">
                     <div class="rent">${buildingRooms.length} <small>间房</small></div>
                     <div class="property-actions">
                       ${currentRole === "landlord" ? `
                         <button class="btn small" onclick="openBuildingModal('${building.id}')">编辑楼栋</button>
                         <button class="btn small" onclick="openBatchRoomModal('${building.id}')">批量生成房间</button>
-                        <button class="btn small primary" onclick="openRoomForm('${building.id}')">添加单间</button>
+                        <button class="btn small primary" onclick="openBuildingRoomsModal('${building.id}')">管理房间号</button>
                       ` : `
                         <span class="helper">只读查看房间状态</span>
                       `}
@@ -3044,7 +3113,7 @@
                   ${tenants.map(({ room, building, tenancy }) => `
                     <tr>
                       <td class="house-cell">
-                        <strong>${escapeHtml(building?.name || "未知楼栋")} · ${escapeHtml(room.roomNo)}</strong>
+                        <strong>${escapeHtml(building?.name || "未知楼栋")} · ${escapeHtml(roomFloorLabel(room))} · ${escapeHtml(room.roomNo)}</strong>
                         <span>${escapeHtml(building?.address || "")}</span>
                       </td>
                       <td>
@@ -3100,7 +3169,7 @@
                 <tbody>
                   ${history.slice(0, 20).map(({ room, building, record }) => `
                     <tr>
-                      <td class="house-cell"><strong>${escapeHtml(building?.name || "未知楼栋")} · ${escapeHtml(room.roomNo)}</strong></td>
+                      <td class="house-cell"><strong>${escapeHtml(building?.name || "未知楼栋")} · ${escapeHtml(roomFloorLabel(room))} · ${escapeHtml(room.roomNo)}</strong></td>
                       <td>${escapeHtml(record.tenant || "历史租客")}</td>
                       <td class="mono">${escapeHtml(record.phone || "—")}</td>
                       <td class="mono">${escapeHtml(dateLabel(record.moveInDate))}</td>
@@ -3342,10 +3411,6 @@
                 <label>楼栋基础资料 <small>选填</small></label>
                 <textarea name="notes" maxlength="200" placeholder="例如：电梯房、门禁密码、水电表位置、管理员联系方式等">${escapeHtml(building?.notes || "")}</textarea>
               </div>
-              <div class="field">
-                <label>默认月租（元）</label>
-                <input name="defaultRent" type="number" min="0" step="0.01" value="${escapeHtml(building?.defaultRent ?? "")}" placeholder="3800" required>
-              </div>
             </div>
 
             <div class="form-section">
@@ -3386,6 +3451,7 @@
             </div>
           </div>
           <div class="modal-foot">
+            ${building ? `<button class="btn" type="button" onclick="openBuildingRoomsModal('${building.id}')">房间号管理</button>` : ""}
             ${building ? `<button class="btn danger" type="button" onclick="deleteBuilding('${building.id}')">删除楼栋</button>` : ""}
             <button class="btn" type="button" onclick="closeModal()">取消</button>
             <button class="btn primary" type="submit">${building ? "保存修改" : "保存并生成房间"}</button>
@@ -3405,7 +3471,6 @@
         name: String(values.get("name") || "").trim(),
         address: String(values.get("address") || "").trim(),
         notes: String(values.get("notes") || "").trim(),
-        defaultRent: numberValue(values.get("defaultRent")),
         waterPrice: numberValue(values.get("waterPrice")),
         electricPrice: numberValue(values.get("electricPrice")),
         waterWarning: numberValue(values.get("waterWarning")),
@@ -3446,30 +3511,33 @@
       toast("楼栋已删除。");
     }
 
-    function roomNumbersFromPattern(form) {
+    function roomEntriesFromPattern(form) {
       const startFloor = Math.max(1, Math.min(99, numberValue(form.elements.startFloor.value)));
       const endFloor = Math.max(startFloor, Math.min(99, numberValue(form.elements.endFloor.value)));
       const startIndex = Math.max(1, Math.min(999, numberValue(form.elements.startIndex.value)));
       const roomsPerFloor = Math.max(1, Math.min(100, numberValue(form.elements.roomsPerFloor.value)));
       const digits = Math.max(1, Math.min(4, numberValue(form.elements.roomDigits.value)));
       const prefix = String(form.elements.roomPrefix.value || "").trim().toUpperCase();
-      const numbers = [];
+      const entries = [];
       for (let floor = startFloor; floor <= endFloor; floor++) {
         for (let offset = 0; offset < roomsPerFloor; offset++) {
-          numbers.push(`${prefix}${floor}${String(startIndex + offset).padStart(digits, "0")}`);
+          entries.push({
+            roomNo: `${prefix}${floor}${String(startIndex + offset).padStart(digits, "0")}`,
+            floor: String(floor)
+          });
         }
       }
-      return numbers.slice(0, 500);
+      return entries.slice(0, 500);
     }
 
     function updateRoomGenerationPreview() {
       const form = document.querySelector("#batchRoomForm");
       const preview = document.getElementById("roomGenerationPreview");
       if (!form || !preview) return;
-      const numbers = roomNumbersFromPattern(form);
-      preview.innerHTML = numbers.length
-        ? numbers.slice(0, 16).map((number) => `<span>${escapeHtml(number)}</span>`).join("") +
-          (numbers.length > 16 ? `<em>… 共 ${numbers.length} 间</em>` : "")
+      const entries = roomEntriesFromPattern(form);
+      preview.innerHTML = entries.length
+        ? entries.slice(0, 16).map((entry) => `<span>${escapeHtml(entry.floor)}层 · ${escapeHtml(entry.roomNo)}</span>`).join("") +
+          (entries.length > 16 ? `<em>… 共 ${entries.length} 间</em>` : "")
         : "请填写生成规则";
     }
 
@@ -3541,12 +3609,13 @@
       const form = event.target;
       const buildingId = form.elements.buildingId.value;
       const buildingRooms = state.rooms.filter((room) => room.buildingId === buildingId);
-      const existingNumbers = new Set(buildingRooms.map((room) => room.roomNo));
-      const numbers = roomNumbersFromPattern(form);
+      const existingNumbers = new Set(buildingRooms.map((room) => `${roomFloorLabel(room)}::${room.roomNo}`));
+      const entries = roomEntriesFromPattern(form);
       let created = 0;
       let skipped = 0;
-      numbers.forEach((roomNo) => {
-        if (existingNumbers.has(roomNo)) {
+      entries.forEach(({ roomNo, floor }) => {
+        const roomKey = `${floor}层::${roomNo}`;
+        if (existingNumbers.has(roomKey)) {
           skipped++;
           return;
         }
@@ -3554,11 +3623,12 @@
           id: uid("room"),
           buildingId,
           roomNo,
+          floor,
           status: "vacant",
           currentTenancy: null,
           history: []
         });
-        existingNumbers.add(roomNo);
+        existingNumbers.add(roomKey);
         created++;
       });
       if (!created) {
@@ -3569,6 +3639,77 @@
       closeModal();
       renderView();
       toast(`已生成 ${created} 个房间${skipped ? `，跳过 ${skipped} 个已有房号` : ""}。`);
+    }
+
+    function openBuildingRoomsModal(buildingId) {
+      if (!guardLandlord()) return;
+      const building = getBuilding(buildingId);
+      if (!building) return;
+      const rooms = state.rooms
+        .filter((room) => room.buildingId === buildingId)
+        .sort((a, b) => {
+          const floorA = Number.parseFloat(a.floor);
+          const floorB = Number.parseFloat(b.floor);
+          if (Number.isFinite(floorA) && Number.isFinite(floorB) && floorA !== floorB) return floorA - floorB;
+          return String(a.roomNo).localeCompare(String(b.roomNo), "zh-CN", { numeric: true });
+        });
+      openModal(`
+        <div class="modal-head">
+          <div>
+            <h2>房间号管理</h2>
+            <p>${escapeHtml(building.name)} · 自定义每个房间所属楼层和房间号</p>
+          </div>
+          <button class="icon-close" onclick="closeModal()" aria-label="关闭">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="page-head" style="margin-bottom:16px;align-items:center;">
+            <p style="margin:0;">共 ${rooms.length} 个房间。月租不在楼栋设置，办理入住时再填写。</p>
+            <div class="page-actions">
+              <button class="btn small" onclick="openBatchRoomModal('${building.id}')">批量生成</button>
+              <button class="btn small primary" onclick="openRoomForm('${building.id}')">＋ 自定义房间</button>
+            </div>
+          </div>
+          ${rooms.length ? `
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>所属楼层</th>
+                    <th>房间号</th>
+                    <th>入住状态</th>
+                    <th>当前租客</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rooms.map((room) => `
+                    <tr>
+                      <td><strong>${escapeHtml(roomFloorLabel(room))}</strong></td>
+                      <td class="mono"><strong>${escapeHtml(room.roomNo)}</strong></td>
+                      <td><span class="status ${room.status === "occupied" ? "paid" : ""}">${room.status === "occupied" ? "已入住" : "空置"}</span></td>
+                      <td>${escapeHtml(room.currentTenancy?.tenant || "—")}</td>
+                      <td>
+                        <div class="row-actions">
+                          <button class="row-link" onclick="openEditRoomNoModal('${room.id}')">编辑楼层/房号</button>
+                          <button class="row-link" onclick="openRoomDetail('${room.id}')">房间档案</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          ` : `
+            <div class="empty" style="min-height:150px;">
+              <div><div class="empty-mark">＋</div>还没有房间号，可以批量生成或自定义添加。</div>
+            </div>
+          `}
+        </div>
+        <div class="modal-foot">
+          <button class="btn" onclick="openBuildingModal('${building.id}')">返回楼栋资料</button>
+          <button class="btn primary" onclick="closeModal()">完成</button>
+        </div>
+      `, "wide");
     }
 
     function openRoomForm(buildingId) {
@@ -3586,11 +3727,17 @@
         <form onsubmit="saveSingleRoom(event)">
           <input type="hidden" name="buildingId" value="${escapeHtml(building.id)}">
           <div class="modal-body">
-            <div class="field">
-              <label>房间号</label>
-              <input name="roomNo" maxlength="16" placeholder="例如：A-201、阁楼01" required>
+            <div class="form-grid">
+              <div class="field">
+                <label>所属楼层</label>
+                <input name="floor" maxlength="10" placeholder="例如：3、12、B1" required>
+              </div>
+              <div class="field">
+                <label>自定义房间号</label>
+                <input name="roomNo" maxlength="24" placeholder="例如：A-201、阁楼01" required>
+              </div>
             </div>
-            <div class="helper" style="margin-top:10px;">新房间默认是空置状态，创建后可以办理入住。</div>
+            <div class="helper" style="margin-top:10px;">楼层和房号都可以自定义；新房间默认空置，月租在办理入住时填写。</div>
           </div>
           <div class="modal-foot">
             <button class="btn" type="button" onclick="closeModal()">取消</button>
@@ -3606,15 +3753,17 @@
       const form = event.target;
       const buildingId = form.elements.buildingId.value;
       const roomNo = String(form.elements.roomNo.value || "").trim();
-      if (!roomNo) return;
-      if (state.rooms.some((room) => room.buildingId === buildingId && room.roomNo === roomNo)) {
-        toast("这个房间号已经存在。");
+      const floor = String(form.elements.floor.value || "").trim();
+      if (!roomNo || !floor) return;
+      if (state.rooms.some((room) => room.buildingId === buildingId && String(room.floor) === floor && room.roomNo === roomNo)) {
+        toast("这个楼层已经有相同房间号。");
         return;
       }
       state.rooms.push({
         id: uid("room"),
         buildingId,
         roomNo,
+        floor,
         status: "vacant",
         currentTenancy: null,
         history: []
@@ -3622,7 +3771,7 @@
       saveState();
       closeModal();
       renderView();
-      toast(`房间 ${roomNo} 已添加。`);
+      toast(`${floor}层 ${roomNo} 已添加。`);
     }
 
     function roomHistoryMarkup(room) {
@@ -3646,7 +3795,7 @@
       openModal(`
         <div class="modal-head">
           <div>
-            <h2>${escapeHtml(building?.name || "楼栋")} · ${escapeHtml(room.roomNo)}</h2>
+            <h2>${escapeHtml(building?.name || "楼栋")} · ${escapeHtml(roomFloorLabel(room))} · ${escapeHtml(room.roomNo)}</h2>
             <p>${room.status === "occupied" ? "已入住" : "空置"} · ${escapeHtml(building?.address || "")}</p>
           </div>
           <button class="icon-close" onclick="closeModal()" aria-label="关闭">×</button>
@@ -3655,7 +3804,7 @@
           <div class="detail-hero">
             <div class="detail-hero-top">
               <div>
-                <h3>${escapeHtml(room.roomNo)}</h3>
+                <h3>${escapeHtml(roomFloorLabel(room))} · ${escapeHtml(room.roomNo)}</h3>
                 <p>${escapeHtml(building?.notes || building?.address || "")}</p>
               </div>
               <span class="status ${room.status === "occupied" ? "paid" : ""}">${room.status === "occupied" ? "已入住" : "空置待租"}</span>
@@ -3722,19 +3871,25 @@
         <div class="modal-head">
           <div>
             <h2>编辑房间号</h2>
-            <p>${escapeHtml(building?.name || "")} · 当前房号 ${escapeHtml(room.roomNo)}</p>
+            <p>${escapeHtml(building?.name || "")} · 当前 ${escapeHtml(roomFloorLabel(room))} ${escapeHtml(room.roomNo)}</p>
           </div>
           <button class="icon-close" onclick="openRoomDetail('${room.id}')" aria-label="关闭">×</button>
         </div>
         <form onsubmit="saveRoomNo(event)">
           <input type="hidden" name="roomId" value="${escapeHtml(room.id)}">
           <div class="modal-body">
-            <div class="field">
-              <label>自定义房间号</label>
-              <input name="roomNo" value="${escapeHtml(room.roomNo)}" placeholder="例如：A-201、阁楼01、1202" maxlength="24" required>
+            <div class="form-grid">
+              <div class="field">
+                <label>所属楼层</label>
+                <input name="floor" value="${escapeHtml(room.floor || "")}" placeholder="例如：3、12、B1" maxlength="10" required>
+              </div>
+              <div class="field">
+                <label>自定义房间号</label>
+                <input name="roomNo" value="${escapeHtml(room.roomNo)}" placeholder="例如：A-201、阁楼01、1202" maxlength="24" required>
+              </div>
             </div>
             <div class="form-alert normal">
-              房间号可以填写任意文字和符号；同一楼栋内不能出现重复房号。
+              楼层和房间号都可以填写任意文字；同一楼层内不能出现重复房号。
             </div>
             ${relatedBills.length ? `
               <div class="form-section">
@@ -3763,26 +3918,34 @@
       const room = getRoom(form.elements.roomId.value);
       if (!room) return;
       const oldRoomNo = room.roomNo;
+      const oldFloor = String(room.floor || inferFloor(room.roomNo) || "");
+      const newFloor = String(form.elements.floor.value || "").trim();
       const newRoomNo = String(form.elements.roomNo.value || "").trim();
-      if (!newRoomNo) {
-        toast("房间号不能为空。");
+      if (!newFloor || !newRoomNo) {
+        toast("所属楼层和房间号都不能为空。");
         return;
       }
       const duplicate = state.rooms.some((item) =>
         item.id !== room.id &&
         item.buildingId === room.buildingId &&
+        String(item.floor) === newFloor &&
         item.roomNo.toLowerCase() === newRoomNo.toLowerCase()
       );
       if (duplicate) {
-        toast("同一楼栋内已经有这个房间号。");
+        toast("同一楼层内已经有这个房间号。");
         return;
       }
       room.roomNo = newRoomNo;
-      if (form.elements.syncBills?.checked && oldRoomNo !== newRoomNo) {
+      room.floor = newFloor;
+      if (form.elements.syncBills?.checked && (oldRoomNo !== newRoomNo || oldFloor !== newFloor)) {
         state.bills.forEach((bill) => {
           if (bill.roomId !== room.id) return;
           bill.roomNo = newRoomNo;
+          bill.floor = newFloor;
           if (bill.note) {
+            if (oldFloor && oldFloor !== newFloor) {
+              bill.note = bill.note.replaceAll(`${oldFloor}层`, `${newFloor}层`);
+            }
             bill.note = bill.note.replaceAll(oldRoomNo, newRoomNo);
           }
         });
@@ -3790,7 +3953,7 @@
       saveState();
       closeModal();
       renderView();
-      toast(`房间号已更新为 ${newRoomNo}。`);
+      toast(`房间已更新为 ${newFloor}层 ${newRoomNo}。`);
     }
 
     function openMoveInModal(roomId, editMode = false) {
@@ -3834,7 +3997,7 @@
               </div>
               <div class="field">
                 <label>月租金额（元）</label>
-                <input name="rent" type="number" min="0" step="0.01" value="${escapeHtml(tenancy?.rent ?? building?.defaultRent ?? 0)}" required>
+                <input name="rent" type="number" min="0" step="0.01" value="${escapeHtml(tenancy?.rent ?? "")}" placeholder="办理入住时填写" required>
               </div>
               <div class="field">
                 <label>押金（元）</label>
@@ -3910,7 +4073,6 @@
         return;
       }
       const defaultRoom = vacantRooms[0];
-      const defaultBuilding = buildingForRoom(defaultRoom);
       openModal(`
         <div class="modal-head">
           <div>
@@ -3924,7 +4086,7 @@
           <div class="modal-body">
             <div class="field" style="margin-bottom:16px;">
               <label>入住房间</label>
-              <select name="roomId" onchange="updateNewTenantRent(this.value)" required>
+              <select name="roomId" required>
                 ${vacantRooms.map((room) => `
                   <option value="${escapeHtml(room.id)}" ${room.id === defaultRoom.id ? "selected" : ""}>
                     ${escapeHtml(roomLabel(room))}
@@ -3955,7 +4117,7 @@
               </div>
               <div class="field">
                 <label>月租金额（元）</label>
-                <input name="rent" type="number" min="0" step="0.01" value="${escapeHtml(defaultBuilding?.defaultRent || 0)}" required>
+                <input name="rent" type="number" min="0" step="0.01" placeholder="请输入本间月租" required>
               </div>
               <div class="field">
                 <label>押金（元）</label>
@@ -3988,13 +4150,6 @@
           </div>
         </form>
       `, "wide");
-    }
-
-    function updateNewTenantRent(roomId) {
-      const form = document.querySelector("#modalCard form");
-      const room = getRoom(roomId);
-      const building = buildingForRoom(room);
-      if (form?.elements.rent && building) form.elements.rent.value = building.defaultRent;
     }
 
     function openMoveOutModal(roomId) {
@@ -4089,7 +4244,7 @@
         electricPrice: selectedBuilding?.electricPrice || 0,
         customFees: [],
         status: "unpaid",
-        note: `付款时请备注：${selectedRoom.roomNo} + ${Number(formPeriod.split("-")[1])}月房租。`
+        note: `付款时请备注：${selectedRoom.floor ? `${selectedRoom.floor}层` : ""}${selectedRoom.roomNo} + ${Number(formPeriod.split("-")[1])}月房租。`
       };
 
       openModal(`
@@ -4243,7 +4398,7 @@
       if (!form.elements.billId.value) {
         form.elements.waterPrev.value = previousBill?.waterCurrent || 0;
         form.elements.electricPrev.value = previousBill?.electricCurrent || 0;
-        form.elements.note.value = `付款时请备注：${room.roomNo} + ${Number(form.elements.period.value.split("-")[1])}月房租。`;
+        form.elements.note.value = `付款时请备注：${room.floor ? `${room.floor}层` : ""}${room.roomNo} + ${Number(form.elements.period.value.split("-")[1])}月房租。`;
       }
       syncBillDueDate(form.elements.period.value);
       updateBillPreview();
@@ -4355,6 +4510,7 @@
         roomId: draft.roomId,
         buildingName: existing?.buildingName || building.name,
         roomNo: existing?.roomNo || room.roomNo,
+        floor: existing?.floor || room.floor || inferFloor(room.roomNo),
         address: existing?.address || building.address,
         tenantName: existing?.tenantName || room.currentTenancy?.tenant || "历史租客",
         tenantPhone: existing?.tenantPhone || room.currentTenancy?.phone || "",
@@ -4410,7 +4566,7 @@
           <div class="detail-hero">
             <div class="detail-hero-top">
               <div>
-                <h3>${escapeHtml(context.buildingName)} · ${escapeHtml(context.roomNo)}</h3>
+                <h3>${escapeHtml(context.buildingName)} · ${context.floor ? `${escapeHtml(context.floor)}层 · ` : ""}${escapeHtml(context.roomNo)}</h3>
                 <p>${escapeHtml(context.address)}</p>
               </div>
               <span class="status ${bill.status === "paid" ? "paid" : ""}">${bill.status === "paid" ? "已收" : "待收"}</span>
@@ -4489,7 +4645,7 @@
       const bill = state.bills.find((item) => item.id === billId);
       if (!bill) return;
       const context = billContext(bill);
-      if (!confirm(`确定删除“${context.buildingName} ${context.roomNo} ${periodLabel(bill.period)}”账单吗？`)) return;
+      if (!confirm(`确定删除“${context.buildingName} ${context.floor ? `${context.floor}层 ` : ""}${context.roomNo} ${periodLabel(bill.period)}”账单吗？`)) return;
       state.bills = state.bills.filter((item) => item.id !== billId);
       selectedBillIds.delete(billId);
       saveState();
@@ -4523,7 +4679,7 @@
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = `安心收租_数据备份_${currentDateString()}.json`;
+      anchor.download = `善J出租管理_数据备份_${currentDateString()}.json`;
       anchor.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       renderSettings();
@@ -4668,7 +4824,7 @@
       ctx.textAlign = "left";
       ctx.fillStyle = "#ffffff";
       ctx.font = `700 27px ${SERIF}`;
-      ctx.fillText(state.settings.brandName || "安心收租", 164, 116);
+      ctx.fillText(state.settings.brandName || "善J出租管理", 164, 116);
       ctx.fillStyle = "rgba(255,255,255,0.48)";
       ctx.font = `10px Arial`;
       ctx.fillText("MONTHLY RENT STATEMENT", 166, 134);
@@ -4690,8 +4846,8 @@
       ctx.font = `500 17px ${FONT}`;
       ctx.fillText(`${periodLabel(bill.period)} · 收款账单`, 94, 188);
 
-      const fullRoom = context.roomNo;
-      const headerTitle = `${context.buildingName} · ${context.roomNo}`;
+      const fullRoom = `${context.floor ? `${context.floor}层 · ` : ""}${context.roomNo}`;
+      const headerTitle = `${context.buildingName} · ${fullRoom}`;
       drawFitText(ctx, headerTitle, 94, 238, 760, 43, "700", "#ffffff", SERIF);
       drawFitText(ctx, context.address || "", 94, 270, 750, 13, "400", "rgba(255,255,255,0.48)", FONT);
 
@@ -4916,7 +5072,7 @@
       ctx.fillStyle = "#acb2af";
       ctx.font = `10px ${FONT}`;
       ctx.textAlign = "center";
-      drawFitText(ctx, `${state.settings.brandName || "安心收租"} · 月 度 账 单 · ${state.settings.footerNote || ""}`, 540, footerY + 82, 720, 10, "400", "#acb2af", FONT);
+      drawFitText(ctx, `${state.settings.brandName || "善J出租管理"} · 月 度 账 单 · ${state.settings.footerNote || ""}`, 540, footerY + 82, 720, 10, "400", "#acb2af", FONT);
       ctx.textAlign = "left";
 
       ctx.restore();
@@ -4926,7 +5082,7 @@
     function billImageFilename(bill) {
       const context = billContext(bill);
       return sanitizeFilename(
-        `${bill.period}_${context.buildingName}_${context.roomNo}_收租账单.png`
+        `${bill.period}_${context.buildingName}_${context.floor ? context.floor + "层_" : ""}${context.roomNo}_收租账单.png`
       );
     }
 
@@ -5092,7 +5248,7 @@
         const url = URL.createObjectURL(zip);
         const anchor = document.createElement("a");
         anchor.href = url;
-        anchor.download = `安心收租_${currentPeriodFilter}_账单图片_${bills.length}张.zip`;
+        anchor.download = `善J出租管理_${currentPeriodFilter}_账单图片_${bills.length}张.zip`;
         anchor.click();
         window.setTimeout(() => URL.revokeObjectURL(url), 1600);
         toast(`已生成 ${bills.length} 张账单图片。`);
