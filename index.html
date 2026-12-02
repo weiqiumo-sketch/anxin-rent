@@ -1704,17 +1704,27 @@
 
       .app {
         display: block;
+        padding-bottom: calc(70px + env(safe-area-inset-bottom));
       }
 
       .sidebar {
-        position: relative;
-        height: auto;
-        padding: 17px 18px 12px;
-        overflow: visible;
+        position: fixed;
+        z-index: 60;
+        top: auto;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: calc(70px + env(safe-area-inset-bottom));
+        padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+        overflow: hidden;
+        border-top: 1px solid #e1e5dd;
+        background: rgba(255, 254, 250, 0.98);
+        box-shadow: 0 -12px 30px rgba(26, 52, 43, 0.09);
+        backdrop-filter: blur(14px);
       }
 
       .sidebar .brand-lockup {
-        padding: 0 2px 14px;
+        display: none;
       }
 
       .nav-label,
@@ -1724,15 +1734,36 @@
 
       .nav {
         display: flex;
-        overflow-x: auto;
-        gap: 4px;
+        height: 100%;
+        align-items: stretch;
+        justify-content: space-around;
+        gap: 1px;
+        overflow: visible;
       }
 
       .nav-item {
         width: auto;
-        flex: 0 0 auto;
-        min-height: 38px;
-        padding: 8px 11px;
+        min-width: 0;
+        flex: 1;
+        min-height: 55px;
+        flex-direction: column;
+        justify-content: center;
+        gap: 3px;
+        padding: 5px 2px;
+        border-radius: 11px;
+        color: #7e8983;
+        font-size: 10px;
+        text-align: center;
+      }
+
+      .nav-item.active {
+        background: #e9f1eb;
+        color: #183f36;
+      }
+
+      .nav-icon {
+        width: 20px;
+        height: 20px;
       }
 
       .sidebar-spacer {
@@ -1740,13 +1771,17 @@
       }
 
       .topbar {
+        position: sticky;
+        z-index: 40;
+        top: 0;
         height: auto;
-        min-height: 63px;
-        padding: 12px 18px;
+        min-height: 60px;
+        padding: 11px 16px;
+        background: rgba(250, 251, 247, 0.95);
       }
 
       .view {
-        padding: 24px 18px 44px;
+        padding: 22px 16px 30px;
       }
 
       .page-head {
@@ -1768,6 +1803,19 @@
 
       .settings-grid {
         grid-template-columns: 1fr;
+      }
+
+      .stats {
+        gap: 10px;
+      }
+
+      .stat-card {
+        min-height: 118px;
+        padding: 17px;
+      }
+
+      .stat-value {
+        font-size: 24px;
       }
     }
 
@@ -1791,8 +1839,11 @@
       }
 
       .stats,
-      .property-grid,
       .stats.stats-three {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .property-grid {
         grid-template-columns: 1fr;
       }
 
@@ -1819,12 +1870,14 @@
       }
 
       .modal-root {
-        padding: 10px;
+        align-items: end;
+        padding: 0;
       }
 
       .modal-card {
-        max-height: calc(100vh - 20px);
-        border-radius: 17px;
+        width: 100%;
+        max-height: 92vh;
+        border-radius: 22px 22px 0 0;
       }
 
       .modal-body,
@@ -1836,6 +1889,117 @@
 
       .row-actions {
         gap: 7px;
+      }
+
+      .page-head h1 {
+        font-size: 27px;
+      }
+
+      .page-actions {
+        gap: 7px;
+      }
+
+      .page-actions .btn,
+      .page-actions .month-control {
+        min-height: 38px;
+      }
+
+      .card {
+        border-radius: 16px;
+      }
+
+      .card-head {
+        padding: 17px 16px 13px;
+      }
+
+      .data-table thead {
+        display: none;
+      }
+
+      .data-table,
+      .data-table tbody {
+        display: block;
+        width: 100%;
+      }
+
+      .data-table tbody {
+        padding: 10px;
+      }
+
+      .data-table tr {
+        position: relative;
+        display: block;
+        margin-bottom: 10px;
+        padding: 13px 14px;
+        border: 1px solid #e8e9e2;
+        border-radius: 14px;
+        background: #fff;
+      }
+
+      .data-table tr:last-child {
+        margin-bottom: 0;
+      }
+
+      .data-table td {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 6px 0;
+        border: 0;
+        font-size: 12px;
+        text-align: right;
+      }
+
+      .data-table td::before {
+        content: attr(data-label);
+        flex: 0 0 auto;
+        color: #97a09b;
+        font-size: 10px;
+        text-align: left;
+      }
+
+      .data-table td.house-cell {
+        display: block;
+        margin-bottom: 7px;
+        padding: 0 28px 10px 0;
+        border-bottom: 1px solid #eff0ea;
+        text-align: left;
+      }
+
+      .data-table td.house-cell::before {
+        display: none;
+      }
+
+      .data-table td.check-cell {
+        position: absolute;
+        z-index: 1;
+        top: 13px;
+        right: 12px;
+        display: block;
+        width: auto;
+        padding: 0;
+      }
+
+      .data-table td.check-cell::before {
+        display: none;
+      }
+
+      .data-table td > .row-actions {
+        justify-content: flex-end;
+      }
+
+      .selection-bar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .detail-grid {
+        gap: 9px;
+      }
+
+      .detail-block {
+        padding: 14px;
       }
     }
   </style>
@@ -3083,14 +3247,14 @@
                       <span>${escapeHtml(context.tenantName)} · ${escapeHtml(context.address)}</span>
                       ${alerts.length ? `<span class="inline-warning">${currentRole === "admin" ? "用量异常" : "水电用量异常"}</span>` : ""}
                     </td>
-                    <td>
+                    <td data-label="水电用量">
                       <span class="mono">水 ${money(waterUsage(bill), 0)} 吨</span><br>
                       <span class="muted mono">电 ${money(electricUsage(bill), 0)} 度</span>
                     </td>
-                    <td><span class="money">¥${money(billTotal(bill))}</span></td>
-                    <td><span class="status ${bill.status === "paid" ? "paid" : ""}">${bill.status === "paid" ? "已收" : "待收"}</span></td>
-                    <td class="mono">${escapeHtml(dateLabel(bill.dueDate))}</td>
-                    <td>
+                    <td data-label="本期应缴"><span class="money">¥${money(billTotal(bill))}</span></td>
+                    <td data-label="状态"><span class="status ${bill.status === "paid" ? "paid" : ""}">${bill.status === "paid" ? "已收" : "待收"}</span></td>
+                    <td data-label="截止日" class="mono">${escapeHtml(dateLabel(bill.dueDate))}</td>
+                    <td data-label="操作">
                       <div class="row-actions">
                         <button class="row-link" onclick="openBillDetail('${bill.id}')">详情</button>
                         ${currentRole === "landlord" ? `
@@ -3287,15 +3451,15 @@
                         <strong>${escapeHtml(building?.name || "未知楼栋")} · ${escapeHtml(roomFloorLabel(room))} · ${escapeHtml(room.roomNo)}</strong>
                         <span>${escapeHtml(building?.address || "")}</span>
                       </td>
-                      <td>
+                      <td data-label="租客信息">
                         <strong style="display:block;color:#30483f;">${escapeHtml(tenancy.tenant)}</strong>
                         <span class="muted mono">${escapeHtml(tenancy.phone || "未登记电话")}</span>
                       </td>
-                      <td class="mono">${escapeHtml(maskIdNumber(tenancy.idNumber))}</td>
-                      <td class="mono">${escapeHtml(dateLabel(tenancy.moveInDate))}</td>
-                      <td class="mono">${escapeHtml(tenancy.contractEndDate ? dateLabel(tenancy.contractEndDate) : "未填写")}</td>
-                      <td class="money">¥${money(tenancy.rent)}</td>
-                      <td>
+                      <td data-label="身份证号" class="mono">${escapeHtml(maskIdNumber(tenancy.idNumber))}</td>
+                      <td data-label="入住日期" class="mono">${escapeHtml(dateLabel(tenancy.moveInDate))}</td>
+                      <td data-label="合同到期" class="mono">${escapeHtml(tenancy.contractEndDate ? dateLabel(tenancy.contractEndDate) : "未填写")}</td>
+                      <td data-label="月租" class="money">¥${money(tenancy.rent)}</td>
+                      <td data-label="操作">
                         <div class="row-actions">
                           <button class="row-link" onclick="openRoomDetail('${room.id}')">档案</button>
                           ${currentRole === "landlord" ? `
@@ -3341,11 +3505,11 @@
                   ${history.slice(0, 20).map(({ room, building, record }) => `
                     <tr>
                       <td class="house-cell"><strong>${escapeHtml(building?.name || "未知楼栋")} · ${escapeHtml(roomFloorLabel(room))} · ${escapeHtml(room.roomNo)}</strong></td>
-                      <td>${escapeHtml(record.tenant || "历史租客")}</td>
-                      <td class="mono">${escapeHtml(record.phone || "—")}</td>
-                      <td class="mono">${escapeHtml(dateLabel(record.moveInDate))}</td>
-                      <td class="mono">${escapeHtml(dateLabel(record.moveOutDate))}</td>
-                      <td>${escapeHtml(record.moveOutNote || record.note || "—")}</td>
+                      <td data-label="租客">${escapeHtml(record.tenant || "历史租客")}</td>
+                      <td data-label="联系电话" class="mono">${escapeHtml(record.phone || "—")}</td>
+                      <td data-label="入住日期" class="mono">${escapeHtml(dateLabel(record.moveInDate))}</td>
+                      <td data-label="搬走日期" class="mono">${escapeHtml(dateLabel(record.moveOutDate))}</td>
+                      <td data-label="备注">${escapeHtml(record.moveOutNote || record.note || "—")}</td>
                     </tr>
                   `).join("")}
                 </tbody>
@@ -3861,11 +4025,11 @@
                 <tbody>
                   ${rooms.map((room) => `
                     <tr>
-                      <td><strong>${escapeHtml(roomFloorLabel(room))}</strong></td>
-                      <td class="mono"><strong>${escapeHtml(room.roomNo)}</strong></td>
-                      <td><span class="status ${room.status === "occupied" ? "paid" : ""}">${room.status === "occupied" ? "已入住" : "空置"}</span></td>
-                      <td>${escapeHtml(room.currentTenancy?.tenant || "—")}</td>
-                      <td>
+                      <td data-label="所属楼层"><strong>${escapeHtml(roomFloorLabel(room))}</strong></td>
+                      <td data-label="房间号" class="mono"><strong>${escapeHtml(room.roomNo)}</strong></td>
+                      <td data-label="入住状态"><span class="status ${room.status === "occupied" ? "paid" : ""}">${room.status === "occupied" ? "已入住" : "空置"}</span></td>
+                      <td data-label="当前租客">${escapeHtml(room.currentTenancy?.tenant || "—")}</td>
+                      <td data-label="操作">
                         <div class="row-actions">
                           <button class="row-link" onclick="openEditRoomNoModal('${room.id}')">编辑楼层/房号</button>
                           <button class="row-link" onclick="openRoomDetail('${room.id}')">房间档案</button>
