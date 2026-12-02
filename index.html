@@ -1889,7 +1889,7 @@
       </div>
 
       <div class="portal-footnote">
-        仅限房东本人及授权管理员访问。数据保存在当前浏览器中，更换电脑或清理浏览器数据前，请在“账单设置”中导出备份。
+        仅限房东本人及授权管理员访问。房屋、租客和账单数据将同步保存到云端。
       </div>
     </main>
   </section>
@@ -1958,8 +1958,8 @@
 
       <div class="sidebar-spacer"></div>
       <div class="storage-note">
-        <strong>数据存放位置</strong>
-        当前浏览器本地存储。请定期导出备份，避免清理浏览器数据后丢失。
+        <strong id="cloudStatusTitle">云端同步未连接</strong>
+        <span id="cloudStatusText">请登录后同步云端数据。</span>
       </div>
     </aside>
 
@@ -1985,19 +1985,23 @@
     const STORAGE_KEY = "anxin-rent-data-v1";
     const ROLE_KEY = "anxin-rent-role-v1";
     const AUTH_KEY = "anxin-rent-auth-v1";
-    const AUTH_DURATION_MS = 8 * 60 * 60 * 1000;
+    const SUPABASE_URL = "https://qczzbsskvxcyfqmgdfzc.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_3N4fo5A2-G-6d2tr07auBw_YUarqn4k";
+    const CLOUD_STATE_ID = "main";
     const FONT = '"Microsoft YaHei", "PingFang SC", sans-serif';
     const SERIF = '"STSong", "SimSun", serif';
     const ACCESS_ACCOUNTS = {
       landlord: {
         username: "landlord",
+        email: "landlord@shanj.local",
         label: "房东管理账号",
-        passwordHash: "d07612c5a733ff0d0dad025261fa4171a397dcd3bbb24dcf6a650ff1734a7ea7"
+        role: "landlord"
       },
       admin: {
         username: "admin",
-        label: "管理员只读账号",
-        passwordHash: "2d499dce51cbfb4506ea6b8d72c5be3e7d83a28bfd04262c32c47cc45f9e2b19"
+        email: "admin@shanj.local",
+        label: "管理员查看账号",
+        role: "admin"
       }
     };
 
@@ -2013,6 +2017,12 @@
     function defaultBillingPeriod() {
       const now = new Date();
       const previous = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      return `${previous.getFullYear()}-${pad2(previous.getMonth() + 1)}`;
+    }
+
+    function previousPeriodOf(period) {
+      const [year, month] = String(period).split("-").map(Number);
+      const previous = new Date(year, month - 2, 1);
       return `${previous.getFullYear()}-${pad2(previous.getMonth() + 1)}`;
     }
 
@@ -2412,6 +2422,7 @@
 
     let state = loadState();
     let currentRole = null;
+    let cloudSession = null;
     let currentView = "dashboard";
     let currentPeriodFilter = defaultBillingPeriod();
     let currentBillFilter = "all";
@@ -2433,6 +2444,18 @@
         console.error(error);
         toast("保存失败，请先清理浏览器空间或导出备份。");
       }
+      if (cloudSession?.accessToken && currentRole === "landlord") {
+        const snapshot = JSON.parse(JSON.stringify(state));
+        updateCloudStatus(true, "正在同步到云端…");
+        cloudSaveQueue = cloudSaveQueue
+          .then(() => pushCloudState(snapshot))
+          .then(() => updateCloudStatus(true, `已同步到云端 · ${new Date().toLocaleTimeString("zh-CN", { hour12: false })}`))
+          .catch((error) => {
+            console.error(error);
+            updateCloudStatus(false, "云端同步失败，请检查网络后重新登录。");
+            toast("云端同步失败，本次修改仅暂存在当前浏览器。");
+          });
+      }
     }
 
     function toast(message) {
@@ -2450,20 +2473,133 @@
       return false;
     }
 
-    function hasValidSession(role) {
+    function cloudHeaders(accessToken = "", extra = {}) {
+      const headers = {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        "Content-Type": "application/json",
+        ...extra
+      };
+      if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+      return headers;
+    }
+
+    async function cloudRequest(path, options = {}) {
+      const response = await fetch(`${SUPABASE_URL}${path}`, {
+        method: options.method || "GET",
+        headers: cloudHeaders(options.token || "", options.headers || {}),
+        body: options.body === undefined ? undefined : JSON.stringify(options.body)
+      });
+      const text = await response.text();
+      let payload = null;
+      if (text) {
+        try {
+          payload = JSON.parse(text);
+        } catch (error) {
+          payload = text;
+        }
+      }
+      if (!response.ok) {
+        const message = payload?.msg || payload?.message || payload?.error_description || `云端请求失败（${response.status}）`;
+        const error = new Error(message);
+        error.status = response.status;
+        throw error;
+      }
+      return payload;
+    }
+
+    async function fetchCloudProfile(accessToken) {
+      const userId = cloudSession?.userId;
+      if (!userId) throw new Error("登录状态无效");
+      const rows = await cloudRequest(`/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=role,display_name`, {
+        token: accessToken
+      });
+      if (!Array.isArray(rows) || !rows[0]?.role) throw new Error("未找到账号权限");
+      return rows[0];
+    }
+
+    async function refreshCloudSession() {
+      if (!cloudSession?.refreshToken) return false;
+      const refreshed = await cloudRequest("/auth/v1/token?grant_type=refresh_token", {
+        method: "POST",
+        body: { refresh_token: cloudSession.refreshToken }
+      });
+      cloudSession.accessToken = refreshed.access_token;
+      cloudSession.refreshToken = refreshed.refresh_token || cloudSession.refreshToken;
+      cloudSession.expiresAt = Number(refreshed.expires_at) * 1000 || Date.now() + Number(refreshed.expires_in || 3600) * 1000;
+      sessionStorage.setItem(AUTH_KEY, JSON.stringify(cloudSession));
+      return true;
+    }
+
+    async function restoreCloudSession(role) {
       try {
-        const auth = JSON.parse(sessionStorage.getItem(AUTH_KEY) || "null");
-        return Boolean(auth && auth.role === role && Number(auth.expiresAt) > Date.now());
+        const saved = JSON.parse(sessionStorage.getItem(AUTH_KEY) || "null");
+        if (!saved?.accessToken || saved.role !== role) return false;
+        cloudSession = saved;
+        if (!cloudSession.expiresAt || cloudSession.expiresAt < Date.now() + 60000) {
+          const refreshed = await refreshCloudSession();
+          if (!refreshed) return false;
+        }
+        const profile = await fetchCloudProfile(cloudSession.accessToken);
+        if (profile.role !== role) return false;
+        return true;
       } catch (error) {
+        console.error(error);
         return false;
       }
     }
 
-    async function passwordDigest(account, password) {
-      const bytes = new TextEncoder().encode(`${account}\n${password}`);
-      const digest = await crypto.subtle.digest("SHA-256", bytes);
-      return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+    function updateCloudStatus(connected, message = "") {
+      const title = document.getElementById("cloudStatusTitle");
+      const detail = document.getElementById("cloudStatusText");
+      if (!title || !detail) return;
+      title.textContent = connected ? "云端同步已连接" : "云端同步未连接";
+      detail.textContent = message || (connected ? "数据已保存到 Supabase，可跨设备同步。" : "请登录后同步云端数据。");
     }
+
+    async function loadCloudState(role) {
+      updateCloudStatus(true, "正在读取云端数据…");
+      const rows = await cloudRequest(`/rest/v1/app_state?id=eq.${CLOUD_STATE_ID}&select=data,updated_at`, {
+        token: cloudSession.accessToken
+      });
+      if (Array.isArray(rows) && rows[0]?.data) {
+        state = normalizeState(rows[0].data);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const updated = rows[0].updated_at ? new Date(rows[0].updated_at) : null;
+        updateCloudStatus(true, updated
+          ? `已从云端加载，最近更新 ${updated.toLocaleString("zh-CN", { hour12: false })}。`
+          : "已从云端加载最新数据。");
+        return;
+      }
+      if (role === "landlord") {
+        state = normalizeState(loadState());
+        await pushCloudState(state);
+        updateCloudStatus(true, "云端账本已创建并完成首次同步。");
+      } else {
+        const blank = createSeedData();
+        blank.buildings = [];
+        blank.rooms = [];
+        blank.bills = [];
+        state = blank;
+        updateCloudStatus(true, "暂无云端账本数据，请联系房东完成初始化。");
+      }
+    }
+
+    async function pushCloudState(snapshot) {
+      if (!cloudSession?.accessToken) throw new Error("云端登录已失效");
+      await cloudRequest("/rest/v1/app_state?on_conflict=id", {
+        method: "POST",
+        token: cloudSession.accessToken,
+        headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: {
+          id: CLOUD_STATE_ID,
+          data: snapshot,
+          updated_at: new Date().toISOString(),
+          updated_by: cloudSession.userId
+        }
+      });
+    }
+
+    let cloudSaveQueue = Promise.resolve();
 
     function openLogin(role) {
       const account = ACCESS_ACCOUNTS[role];
@@ -2483,7 +2619,7 @@
                 <strong>登录账号</strong>
                 <span>${escapeHtml(account.username)}</span>
               </div>
-              <span class="status ${role === "admin" ? "" : "paid"}">${role === "admin" ? "只读" : "可管理"}</span>
+              <span class="status ${role === "admin" ? "" : "paid"}">${role === "admin" ? "查看" : "可管理"}</span>
             </div>
             <div class="field">
               <label>密码</label>
@@ -2513,26 +2649,32 @@
       submitButton.disabled = true;
       submitButton.textContent = "验证中…";
       try {
-        const digest = await passwordDigest(account.username, password);
-        if (digest !== account.passwordHash) {
-          if (errorBox) {
-            errorBox.style.display = "block";
-            errorBox.textContent = "密码不正确，请重新输入。";
-          }
-          form.elements.password.select();
-          return;
-        }
-        sessionStorage.setItem(AUTH_KEY, JSON.stringify({
+        const auth = await cloudRequest("/auth/v1/token?grant_type=password", {
+          method: "POST",
+          body: { email: account.email, password }
+        });
+        cloudSession = {
           role,
-          expiresAt: Date.now() + AUTH_DURATION_MS
-        }));
+          userId: auth.user.id,
+          email: auth.user.email,
+          accessToken: auth.access_token,
+          refreshToken: auth.refresh_token,
+          expiresAt: Number(auth.expires_at) * 1000
+        };
+        const profile = await fetchCloudProfile(cloudSession.accessToken);
+        if (profile.role !== role) {
+          throw new Error("该账号没有对应入口的访问权限。");
+        }
+        sessionStorage.setItem(AUTH_KEY, JSON.stringify(cloudSession));
         closeModal();
-        enterApp(role, true);
+        await enterApp(role, true);
       } catch (error) {
         console.error(error);
         if (errorBox) {
           errorBox.style.display = "block";
-          errorBox.textContent = "当前浏览器无法完成安全验证，请使用最新版 Chrome 或 Edge。";
+          errorBox.textContent = /invalid|credentials|password/i.test(error.message || "")
+            ? "账号或密码不正确，请重新输入。"
+            : `云端登录失败：${error.message || "请稍后重试"}`;
         }
       } finally {
         submitButton.disabled = false;
@@ -2540,39 +2682,66 @@
       }
     }
 
-    function enterApp(role, authenticated = false) {
+    async function enterApp(role, authenticated = false) {
       if (role !== "landlord" && role !== "admin") role = "landlord";
-      if (!authenticated && !hasValidSession(role)) {
+      if (!authenticated) {
+        const restored = await restoreCloudSession(role);
+        if (!restored) {
+          cloudSession = null;
+          currentRole = null;
+          openLogin(role);
+          return;
+        }
+      }
+      try {
+        await loadCloudState(role);
+      } catch (error) {
+        console.error(error);
+        updateCloudStatus(false, "无法连接云端数据库，请检查网络后重试。");
+        currentRole = null;
         openLogin(role);
+        window.setTimeout(() => {
+          const errorBox = document.getElementById("loginError");
+          if (errorBox) {
+            errorBox.style.display = "block";
+            errorBox.textContent = "云端数据库连接失败，请稍后重试。";
+          }
+        }, 40);
         return;
       }
-      state = loadState();
       currentRole = role;
       currentView = "dashboard";
+      if (role === "admin") {
+        currentPeriodFilter = defaultBillingPeriod();
+        currentBillFilter = "all";
+      }
       sessionStorage.setItem(ROLE_KEY, role);
       history.replaceState(null, "", `#role=${role}`);
       document.getElementById("portal").hidden = true;
       document.getElementById("app").hidden = false;
       document.getElementById("settingsNav").hidden = role === "admin";
       const badge = document.getElementById("roleBadge");
-      badge.textContent = role === "landlord" ? "房东 · 可管理" : "管理员 · 只读";
+      badge.textContent = role === "landlord" ? "房东 · 可管理" : "管理员 · 查看";
       badge.classList.toggle("readonly", role === "admin");
+      updateCloudStatus(true);
       renderView();
     }
 
     function exitApp() {
       currentRole = null;
+      cloudSession = null;
       sessionStorage.removeItem(AUTH_KEY);
       sessionStorage.removeItem(ROLE_KEY);
       document.getElementById("app").hidden = true;
       document.getElementById("portal").hidden = false;
+      updateCloudStatus(false, "已退出登录，重新登录后从云端加载数据。");
       history.replaceState(null, "", location.pathname + location.search);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function switchView(view) {
       if (view === "settings" && currentRole !== "landlord") {
-        toast("管理员只有查看权限。");
+        toast("管理员账号仅可查看当前账期。");
         return;
       }
       currentView = view;
@@ -2740,8 +2909,8 @@
       if (currentRole !== "admin") return "";
       return `
         <div class="role-notice">
-          <strong>只读模式</strong>
-          <span>当前页面仅供查看，不提供新增、编辑、删除、收款和生成图片操作。</span>
+          <strong>管理员账号</strong>
+          <span>当前仅显示本期账单与房间信息，不提供新增、编辑、删除、收款和生成图片操作。</span>
         </div>
       `;
     }
@@ -2781,10 +2950,12 @@
             <p>${periodLabel(currentPeriodFilter)} · ${state.buildings.length} 栋楼 · ${state.rooms.length} 个房间 · 预警只在管理端显示</p>
           </div>
           <div class="page-actions">
-            <label class="month-control">
-              账期
-              <input type="month" value="${escapeHtml(currentPeriodFilter)}" onchange="changePeriod(this.value)">
-            </label>
+            ${currentRole === "landlord" ? `
+              <label class="month-control">
+                账期
+                <input type="month" value="${escapeHtml(currentPeriodFilter)}" onchange="changePeriod(this.value)">
+              </label>
+            ` : `<span class="month-control"><span>当前账期</span><strong>${escapeHtml(periodLabel(currentPeriodFilter))}</strong></span>`}
             ${currentRole === "landlord" ? `
               <button class="btn" onclick="openBuildingModal()">＋ 新增楼栋</button>
               <button class="btn primary" onclick="openBillForm()">＋ 录入本月账单</button>
@@ -3011,7 +3182,7 @@
                         <button class="btn small" onclick="openBatchRoomModal('${building.id}')">批量生成房间</button>
                         <button class="btn small primary" onclick="openBuildingRoomsModal('${building.id}')">管理房间号</button>
                       ` : `
-                        <span class="helper">只读查看房间状态</span>
+                        <span class="helper">查看房间状态</span>
                       `}
                     </div>
                   </div>
@@ -3197,13 +3368,15 @@
         <div class="page-head">
           <div>
             <h1>${currentRole === "admin" ? "账单查看" : "收租账单"}</h1>
-            <p>${periodLabel(currentPeriodFilter)} · 单张账单可生成图片，批量账单可打包下载。</p>
+            <p>${currentRole === "admin" ? `${periodLabel(currentPeriodFilter)} · 仅显示当前账期的房间账单` : `${periodLabel(currentPeriodFilter)} · 单张账单可生成图片，批量账单可打包下载。`}</p>
           </div>
           <div class="page-actions">
-            <label class="month-control">
-              账期
-              <input type="month" value="${escapeHtml(currentPeriodFilter)}" onchange="changePeriod(this.value)">
-            </label>
+            ${currentRole === "landlord" ? `
+              <label class="month-control">
+                账期
+                <input type="month" value="${escapeHtml(currentPeriodFilter)}" onchange="changePeriod(this.value)">
+              </label>
+            ` : `<span class="month-control"><span>当前账期</span><strong>${escapeHtml(periodLabel(currentPeriodFilter))}</strong></span>`}
             ${currentRole === "landlord" ? `
               <button class="btn" onclick="openBillForm()">＋ 新建账单</button>
               <button class="btn primary" id="batchDownloadButton" onclick="batchDownloadImages()" ${selectedBillIds.size ? "" : "disabled"}>
@@ -3280,7 +3453,7 @@
 
           <aside class="card settings-card">
             <h2>数据备份</h2>
-            <p>第一版使用当前浏览器存储。建议每次集中录入后导出一份备份。</p>
+            <p>数据会自动保存到云端，也可导出 JSON 备份用于额外留存。</p>
             <div class="data-actions">
               <div class="data-action">
                 <div>
@@ -3292,7 +3465,7 @@
               <div class="data-action">
                 <div>
                   <strong>导入备份</strong>
-                  <span>导入会覆盖当前浏览器中的数据</span>
+                  <span>导入会覆盖云端当前账本中的全部数据</span>
                 </div>
                 <button class="btn small" type="button" onclick="triggerImportBackup()">选择文件</button>
               </div>
@@ -3321,6 +3494,10 @@
     }
 
     function changePeriod(value) {
+      if (currentRole === "admin") {
+        toast("管理员只能查看当前账期。");
+        return;
+      }
       if (!/^\d{4}-\d{2}$/.test(value)) return;
       currentPeriodFilter = value;
       selectedBillIds.clear();
@@ -3846,7 +4023,7 @@
         </div>
         <div class="modal-foot">
           ${currentRole === "admin" ? `
-            <div class="readonly-lock" style="margin-right:auto;">只读模式 · 不可修改</div>
+            <div class="readonly-lock" style="margin-right:auto;">管理员账号 · 仅可查看</div>
             <button class="btn" onclick="closeModal()">关闭</button>
           ` : room.status === "occupied" ? `
             <button class="btn" onclick="openEditRoomNoModal('${room.id}')">编辑房号</button>
@@ -4021,7 +4198,7 @@
               </div>
             </div>
             <div class="form-alert normal" style="margin-top:14px;">
-              身份证号和紧急联系人仅保存在当前浏览器，不会显示在生成给租客的账单图片中。
+              身份证号和紧急联系人只保存在云端账本中，不会显示在生成给租客的账单图片中。
             </div>
           </div>
           <div class="modal-foot">
@@ -4141,7 +4318,7 @@
               </div>
             </div>
             <div class="form-alert normal" style="margin-top:14px;">
-              身份证号和紧急联系人仅保存在当前浏览器，不会显示在账单图片中。
+              身份证号和紧急联系人只保存在云端账本中，不会显示在账单图片中。
             </div>
           </div>
           <div class="modal-foot">
@@ -4228,18 +4405,19 @@
       const selectedRoomId = existingBill?.roomId || (selectableRooms.some((room) => room.id === roomId) ? roomId : selectableRooms[0].id);
       const selectedRoom = getRoom(selectedRoomId) || selectableRooms[0];
       const selectedBuilding = buildingForRoom(selectedRoom);
-      const previousBill = state.bills
-        .filter((bill) => bill.roomId === selectedRoom.id)
-        .sort((a, b) => String(b.period).localeCompare(String(a.period)))[0];
+      const previousBill = state.bills.find((bill) =>
+        bill.roomId === selectedRoom.id &&
+        bill.period === previousPeriodOf(formPeriod)
+      );
       const draft = existingBill || {
         period: formPeriod,
         meterDate: monthEndDate(formPeriod),
         dueDate: dueDateFor(formPeriod, selectedBuilding?.dueDay || 5),
         rent: currentRent(selectedRoom),
-        waterPrev: previousBill?.waterCurrent || 0,
+        waterPrev: previousBill ? numberValue(previousBill.waterCurrent) : 0,
         waterCurrent: "",
         waterPrice: selectedBuilding?.waterPrice || 0,
-        electricPrev: previousBill?.electricCurrent || 0,
+        electricPrev: previousBill ? numberValue(previousBill.electricCurrent) : 0,
         electricCurrent: "",
         electricPrice: selectedBuilding?.electricPrice || 0,
         customFees: [],
@@ -4271,7 +4449,7 @@
               </div>
               <div class="field">
                 <label>账期</label>
-                <input name="period" type="month" value="${escapeHtml(draft.period)}" onchange="syncBillDueDate(this.value)" required>
+                <input name="period" type="month" value="${escapeHtml(draft.period)}" onchange="syncBillPeriod(this.value)" required>
               </div>
               <div class="field">
                 <label>抄表日期</label>
@@ -4290,15 +4468,15 @@
             <div class="form-section">
               <div class="form-section-title">
                 <h3>水电抄表</h3>
-                <span class="helper">上期读数已自动带入</span>
+                <span class="helper">上月底数已自动带入，可与上月账单核对</span>
               </div>
               <div class="form-grid">
                 <div class="field">
-                  <label>水表上期读数</label>
+                  <label>水表上月底数 <small>自动带入</small></label>
                   <input name="waterPrev" type="number" min="0" step="0.01" value="${escapeHtml(draft.waterPrev)}" oninput="updateBillPreview()" required>
                 </div>
                 <div class="field">
-                  <label>水表本期读数</label>
+                  <label>水表本月读数</label>
                   <input name="waterCurrent" type="number" min="0" step="0.01" value="${escapeHtml(draft.waterCurrent)}" oninput="updateBillPreview()" required>
                 </div>
                 <div class="field">
@@ -4306,11 +4484,11 @@
                   <input name="waterPrice" type="number" min="0" step="0.001" value="${escapeHtml(draft.waterPrice)}" oninput="updateBillPreview()" required>
                 </div>
                 <div class="field">
-                  <label>电表上期读数</label>
+                  <label>电表上月底数 <small>自动带入</small></label>
                   <input name="electricPrev" type="number" min="0" step="0.01" value="${escapeHtml(draft.electricPrev)}" oninput="updateBillPreview()" required>
                 </div>
                 <div class="field">
-                  <label>电表本期读数</label>
+                  <label>电表本月读数</label>
                   <input name="electricCurrent" type="number" min="0" step="0.01" value="${escapeHtml(draft.electricCurrent)}" oninput="updateBillPreview()" required>
                 </div>
                 <div class="field">
@@ -4355,7 +4533,7 @@
           </div>
           <div class="modal-foot">
             <button class="btn" type="button" onclick="closeModal()">取消</button>
-            <button class="btn primary" type="submit">保存账单</button>
+            <button class="btn primary" id="billSubmitButton" type="submit">保存账单</button>
           </div>
         </form>
       `, "wide");
@@ -4389,27 +4567,29 @@
       const building = buildingForRoom(room);
       const form = document.getElementById("billForm");
       if (!room || !building || !form) return;
-      const previousBill = state.bills
-        .filter((bill) => bill.roomId === roomId)
-        .sort((a, b) => String(b.period).localeCompare(String(a.period)))[0];
       form.elements.rent.value = currentRent(room);
       form.elements.waterPrice.value = building.waterPrice;
       form.elements.electricPrice.value = building.electricPrice;
       if (!form.elements.billId.value) {
-        form.elements.waterPrev.value = previousBill?.waterCurrent || 0;
-        form.elements.electricPrev.value = previousBill?.electricCurrent || 0;
         form.elements.note.value = `付款时请备注：${room.floor ? `${room.floor}层` : ""}${room.roomNo} + ${Number(form.elements.period.value.split("-")[1])}月房租。`;
       }
-      syncBillDueDate(form.elements.period.value);
-      updateBillPreview();
+      syncBillPeriod(form.elements.period.value);
     }
 
-    function syncBillDueDate(period) {
+    function syncBillPeriod(period) {
       const form = document.getElementById("billForm");
       if (!form || !/^\d{4}-\d{2}$/.test(period)) return;
       const room = getRoom(form.elements.roomId.value);
       const building = buildingForRoom(room);
       form.elements.dueDate.value = dueDateFor(period, building?.dueDay || 5);
+      if (room && !form.elements.billId.value) {
+        const previousBill = state.bills.find((bill) =>
+          bill.roomId === room.id && bill.period === previousPeriodOf(period)
+        );
+        form.elements.waterPrev.value = previousBill ? numberValue(previousBill.waterCurrent) : 0;
+        form.elements.electricPrev.value = previousBill ? numberValue(previousBill.electricCurrent) : 0;
+      }
+      updateBillPreview();
     }
 
     function readBillForm() {
@@ -4442,6 +4622,7 @@
     function updateBillPreview() {
       const draft = readBillForm();
       if (!draft) return;
+      const form = document.getElementById("billForm");
       const room = getRoom(draft.roomId);
       const building = buildingForRoom(room);
       const water = Math.max(0, draft.waterCurrent - draft.waterPrev);
@@ -4456,15 +4637,34 @@
       const warningBox = document.getElementById("billWarningPreview");
       if (!warningBox) return;
       const alerts = [];
+      const rawWaterCurrent = form?.elements.waterCurrent?.value?.trim() || "";
+      const rawElectricCurrent = form?.elements.electricCurrent?.value?.trim() || "";
+      const hasInvalidReading =
+        (rawWaterCurrent !== "" && draft.waterCurrent < draft.waterPrev) ||
+        (rawElectricCurrent !== "" && draft.electricCurrent < draft.electricPrev);
+      const submitButton = document.getElementById("billSubmitButton");
+      if (submitButton) submitButton.disabled = hasInvalidReading;
+      if (form?.elements.waterCurrent) {
+        form.elements.waterCurrent.min = String(draft.waterPrev);
+        form.elements.waterCurrent.setCustomValidity(
+          rawWaterCurrent !== "" && draft.waterCurrent < draft.waterPrev ? "本月水表读数不能小于上月底数" : ""
+        );
+      }
+      if (form?.elements.electricCurrent) {
+        form.elements.electricCurrent.min = String(draft.electricPrev);
+        form.elements.electricCurrent.setCustomValidity(
+          rawElectricCurrent !== "" && draft.electricCurrent < draft.electricPrev ? "本月电表读数不能小于上月底数" : ""
+        );
+      }
       if (building && water > numberValue(building.waterWarning)) {
         alerts.push(`用水 ${money(water, 0)} 吨，超过预警线 ${money(building.waterWarning, 0)} 吨`);
       }
       if (building && electric > numberValue(building.electricWarning)) {
         alerts.push(`用电 ${money(electric, 0)} 度，超过预警线 ${money(building.electricWarning, 0)} 度`);
       }
-      if (draft.waterCurrent < draft.waterPrev || draft.electricCurrent < draft.electricPrev) {
+      if (hasInvalidReading) {
         warningBox.className = "form-alert";
-        warningBox.textContent = "本期读数不能小于上期读数，请检查抄表数字。";
+        warningBox.textContent = "读数逻辑不一致：本月水表或电表读数小于上月底数，当前禁止保存。";
       } else if (alerts.length) {
         warningBox.className = "form-alert";
         warningBox.textContent = `内部预警：${alerts.join("；")}。请核对读数后再保存。`;
@@ -4551,6 +4751,10 @@
       }
       const bill = state.bills.find((item) => item.id === billId);
       if (!bill) return;
+      if (currentRole === "admin" && bill.period !== defaultBillingPeriod()) {
+        toast("管理员只能查看当前账期的账单。");
+        return;
+      }
       const context = billContext(bill);
       const fees = billFees(bill);
       const alerts = billAlerts(bill);
@@ -4616,7 +4820,7 @@
         </div>
         <div class="modal-foot">
           ${currentRole === "admin" ? `
-            <div class="readonly-lock" style="margin-right:auto;">只读模式 · 不可修改</div>
+            <div class="readonly-lock" style="margin-right:auto;">管理员账号 · 仅可查看</div>
             <button class="btn" onclick="closeModal()">关闭</button>
           ` : `
             <button class="btn danger" onclick="deleteBill('${bill.id}')">删除账单</button>
@@ -5271,20 +5475,20 @@
       if (event.target.id === "modalRoot") closeModal();
     });
 
-    window.addEventListener("hashchange", () => {
+    window.addEventListener("hashchange", async () => {
       const match = location.hash.match(/^#role=(landlord|admin)$/);
-      if (match && match[1] !== currentRole) enterApp(match[1]);
+      if (match && match[1] !== currentRole) await enterApp(match[1]);
       if (!match && currentRole) exitApp();
     });
 
-    (function init() {
+    (async function init() {
       const match = location.hash.match(/^#role=(landlord|admin)$/);
       if (match) {
-        enterApp(match[1]);
+        await enterApp(match[1]);
       } else {
         const savedRole = sessionStorage.getItem(ROLE_KEY);
         if (savedRole === "landlord" || savedRole === "admin") {
-          enterApp(savedRole);
+          await enterApp(savedRole);
         }
       }
     })();
