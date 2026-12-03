@@ -2140,7 +2140,7 @@
             </svg>
           </div>
           <h2>管理员协作</h2>
-          <p>查看楼栋和账单，并提交入住、换房、退房及水电抄表申请；操作经房东审核后生效。</p>
+          <p>使用独立的管理员账号办理入住、录入本月水电表，并可提交换房或退房申请由房东审核。</p>
           <span class="role-enter">账号登录 →</span>
         </button>
       </div>
@@ -2282,9 +2282,7 @@
     }
 
     function defaultBillingPeriod() {
-      const now = new Date();
-      const previous = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-      return `${previous.getFullYear()}-${pad2(previous.getMonth() + 1)}`;
+      return currentPeriod();
     }
 
     function previousPeriodOf(period) {
@@ -2364,6 +2362,7 @@
       const meterDate = monthEndDate(period);
       return {
         version: 2,
+        processedDirectRequests: [],
         buildings: [
           {
             id: "building_demo_1",
@@ -2670,6 +2669,7 @@
       }
       return {
         version: 2,
+        processedDirectRequests: Array.isArray(data.processedDirectRequests) ? data.processedDirectRequests : [],
         buildings,
         rooms,
         bills,
@@ -2890,7 +2890,55 @@
         token: cloudSession.accessToken
       });
       cloudRequests = Array.isArray(rows) ? rows : [];
+      applyDirectRequestsToState();
       updateRequestBadge();
+    }
+
+    function applyDirectRequestsToState() {
+      if (!Array.isArray(state.processedDirectRequests)) state.processedDirectRequests = [];
+      const processed = new Set(state.processedDirectRequests);
+      const operations = cloudRequests
+        .filter((request) => request.status === "approved" && request.payload?.direct === true)
+        .sort((a, b) => String(a.requested_at).localeCompare(String(b.requested_at)));
+
+      operations.forEach((request) => {
+        if (processed.has(request.id)) return;
+        const room = getRoom(request.room_id);
+        if (!room) return;
+        if (request.request_type === "move_in" && request.payload.tenancy) {
+          if (room.status === "vacant") {
+            room.currentTenancy = { ...request.payload.tenancy, sourceRequestId: request.id };
+            room.status = "occupied";
+          }
+        } else if (request.request_type === "meter_reading" && request.payload.bill) {
+          const bill = request.payload.bill;
+          if (!state.bills.some((item) => item.id === bill.id)) {
+            state.bills.push(bill);
+          }
+        }
+        state.processedDirectRequests.push(request.id);
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    async function submitDirectOperation(type, roomId, payload, period = null) {
+      if (currentRole !== "admin") {
+        toast("只有管理员账号可以直接办理该操作。");
+        return;
+      }
+      await cloudRequest("/rest/v1/room_requests", {
+        method: "POST",
+        token: cloudSession.accessToken,
+        headers: { Prefer: "return=minimal" },
+        body: {
+          request_type: type,
+          room_id: roomId,
+          period,
+          payload: { ...payload, direct: true },
+          status: "approved"
+        }
+      });
+      await loadCloudRequests();
     }
 
     function updateRequestBadge() {
@@ -2904,7 +2952,7 @@
       badge.hidden = count === 0;
       badge.textContent = String(count);
       const label = document.getElementById("requestsNavLabel");
-      if (label) label.textContent = currentRole === "landlord" ? "审核申请" : "申请进度";
+      if (label) label.textContent = currentRole === "landlord" ? "审核申请" : "抄表与申请";
     }
 
     function requestTypeLabel(type) {
@@ -2940,7 +2988,7 @@
                 <strong>登录账号</strong>
                 <span>${escapeHtml(account.username)}</span>
               </div>
-              <span class="status ${role === "admin" ? "" : "paid"}">${role === "admin" ? "可申请" : "可管理"}</span>
+              <span class="status ${role === "admin" ? "" : "paid"}">${role === "admin" ? "可操作" : "可管理"}</span>
             </div>
             <div class="field">
               <label>密码</label>
@@ -3048,7 +3096,7 @@
       document.getElementById("app").hidden = false;
       document.getElementById("settingsNav").hidden = role === "admin";
       const badge = document.getElementById("roleBadge");
-      badge.textContent = role === "landlord" ? "房东 · 可管理" : "管理员 · 可申请";
+      badge.textContent = role === "landlord" ? "房东 · 可管理" : "管理员 · 协作";
       badge.classList.toggle("readonly", role === "admin");
       updateCloudStatus(true);
       updateRequestBadge();
@@ -3243,7 +3291,7 @@
       return `
         <div class="role-notice">
           <strong>管理员账号</strong>
-          <span>可提交入住、换房、退房和水电抄表申请，所有申请须经房东审核后生效。</span>
+          <span>管理员可直接办理入住、录入本月水电表；换房和退房须提交房东审核。</span>
         </div>
       `;
     }
@@ -3589,7 +3637,7 @@
           <div class="page-actions">
             ${currentRole === "landlord"
               ? `<button class="btn primary" onclick="openNewTenantModal()">＋ 办理新入住</button>`
-              : `<button class="btn primary" onclick="openAdminMoveInRequest()">＋ 提交入住申请</button>`}
+              : `<button class="btn primary" onclick="openAdminMoveIn()">＋ 办理入住</button>`}
           </div>
         </div>
 
@@ -3783,10 +3831,12 @@
     function requestDetailText(request) {
       const payload = request.payload || {};
       if (request.request_type === "meter_reading") {
-        return `${periodLabel(request.period || "")}：水表 ${payload.waterPrev ?? "—"} → ${payload.waterCurrent ?? "—"}，电表 ${payload.electricPrev ?? "—"} → ${payload.electricCurrent ?? "—"}`;
+        const reading = payload.bill || payload;
+        return `${periodLabel(request.period || "")}：水表 ${reading.waterPrev ?? "—"} → ${reading.waterCurrent ?? "—"}，电表 ${reading.electricPrev ?? "—"} → ${reading.electricCurrent ?? "—"}`;
       }
       if (request.request_type === "move_in") {
-        return `租客：${payload.tenant || "未填写"} · 微信：${payload.wechatId || "未绑定"} · 月租 ¥${money(payload.rent)}`;
+        const tenancy = payload.tenancy || payload;
+        return `租客：${tenancy.tenant || "未填写"} · 微信：${tenancy.wechatId || "未绑定"} · 月租 ¥${money(tenancy.rent)}`;
       }
       if (request.request_type === "move_out") {
         return `搬走日期：${dateLabel(payload.moveOutDate)}${payload.note ? ` · ${payload.note}` : ""}`;
@@ -3808,11 +3858,11 @@
         ${roleNotice()}
         <div class="page-head">
           <div>
-            <h1>${currentRole === "landlord" ? "审核申请" : "申请进度"}</h1>
-            <p>${currentRole === "landlord" ? "审核管理员提交的抄表、入住、换房和退房申请。" : `${periodLabel(currentPeriodFilter)} · 提交后需房东审核才会写入云端账本。`}</p>
+            <h1>${currentRole === "landlord" ? "审核申请" : "抄表与申请"}</h1>
+            <p>${currentRole === "landlord" ? "审核管理员提交的换房和退房申请。" : `${periodLabel(currentPeriodFilter)} · 管理员可直接办理入住和录入本月水电表；换房、退房需房东审核。`}</p>
           </div>
           <div class="page-actions">
-            ${currentRole === "admin" ? `<button class="btn primary" onclick="openAdminMoveInRequest()">＋ 提交入住申请</button>` : ""}
+            ${currentRole === "admin" ? `<button class="btn primary" onclick="openAdminMoveIn()">＋ 办理入住</button>` : ""}
             <button class="btn" onclick="refreshRequests()">刷新申请</button>
           </div>
         </div>
@@ -3821,8 +3871,8 @@
           <section class="card" style="margin-bottom:20px;">
             <div class="card-head">
               <div>
-                <h2>每月水电抄表提醒</h2>
-                <p>${periodLabel(currentPeriodFilter)} · ${meterTasks.length} 个已入住房间待提交读数</p>
+                <h2>本月水电抄表提醒</h2>
+                <p>${periodLabel(currentPeriodFilter)} · ${meterTasks.length} 个已入住房间待录入读数</p>
               </div>
               <span class="status ${meterTasks.length ? "" : "paid"}">${meterTasks.length ? "待抄表" : "已完成"}</span>
             </div>
@@ -3837,7 +3887,7 @@
                         <p>${escapeHtml(room.currentTenancy?.tenant || "")} · 上月底数：水 ${previousBill ? money(previousBill.waterCurrent, 0) : "0"} 吨，电 ${previousBill ? money(previousBill.electricCurrent, 0) : "0"} 度</p>
                       </div>
                       <div class="request-actions">
-                        <button class="btn small primary" onclick="openMeterRequestModal('${room.id}')">提交本月读数</button>
+                        <button class="btn small primary" onclick="openMeterInputModal('${room.id}')">录入本月水电表</button>
                       </div>
                     </div>
                   `;
@@ -3893,7 +3943,7 @@
                     <p>${escapeHtml(requestDetailText(request))}</p>
                     ${request.review_note ? `<p style="margin-top:5px;">审核备注：${escapeHtml(request.review_note)}</p>` : ""}
                   </div>
-                  <span class="status ${request.status === "approved" ? "paid" : ""}">${escapeHtml(requestStatusLabel(request.status))}</span>
+                  <span class="status ${request.status === "approved" ? "paid" : ""}">${escapeHtml(request.payload?.direct && request.status === "approved" ? "已生效" : requestStatusLabel(request.status))}</span>
                 </div>
               `).join("")}
             </div>
@@ -3942,7 +3992,7 @@
       }
     }
 
-    function openMeterRequestModal(roomId) {
+    function openMeterInputModal(roomId) {
       if (currentRole !== "admin") return;
       const room = getRoom(roomId);
       if (!room || room.status !== "occupied") return;
@@ -3958,12 +4008,12 @@
       openModal(`
         <div class="modal-head">
           <div>
-            <h2>提交水电抄表</h2>
-            <p>${escapeHtml(roomLabel(room))} · ${escapeHtml(room.currentTenancy?.tenant || "")}</p>
+            <h2>录入本月水电表</h2>
+            <p>${escapeHtml(roomLabel(room))} · ${escapeHtml(room.currentTenancy?.tenant || "")} · 上月底数不可修改</p>
           </div>
           <button class="icon-close" onclick="closeModal()" aria-label="关闭">×</button>
         </div>
-        <form id="meterRequestForm" onsubmit="submitMeterRequest(event, '${room.id}')">
+        <form id="meterRequestForm" onsubmit="saveAdminMeterReading(event, '${room.id}')">
           <div class="modal-body">
             <div class="form-grid">
               <div class="field">
@@ -3991,11 +4041,11 @@
                 <input name="electricCurrent" type="number" min="${electricPrev}" step="0.01" value="" required oninput="validateMeterRequest(${waterPrev}, ${electricPrev})">
               </div>
             </div>
-            <div class="form-alert normal" id="meterRequestWarning">请填写本月读数，提交后由房东审核。</div>
+            <div class="form-alert normal" id="meterRequestWarning">请填写本月读数，保存后立即生成本月账单。</div>
           </div>
           <div class="modal-foot">
             <button class="btn" type="button" onclick="closeModal()">取消</button>
-            <button class="btn primary" id="meterRequestSubmit" type="submit">提交审核</button>
+            <button class="btn primary" id="meterRequestSubmit" type="submit">保存水电读数</button>
           </div>
         </form>
       `, "narrow");
@@ -4013,10 +4063,10 @@
       warning.className = invalid ? "form-alert" : "form-alert normal";
       warning.textContent = invalid
         ? "读数逻辑不一致：本月水表或电表读数不能小于上月底数。"
-        : "读数无误后可提交，房东审核通过才会生成正式账单。";
+        : "本月读数填写无误后可以直接保存，并生成本月账单。";
     }
 
-    async function submitMeterRequest(event, roomId) {
+    async function saveAdminMeterReading(event, roomId) {
       event.preventDefault();
       if (currentRole !== "admin") return;
       const form = event.target;
@@ -4032,22 +4082,52 @@
         toast("读数逻辑不一致，不能提交。");
         return;
       }
+      const building = buildingForRoom(room);
+      if (!building || billForRoom(room.id, currentPeriodFilter)) {
+        toast("当前账期已有账单或房间资料不完整，不能重复录入。");
+        return;
+      }
+      const bill = {
+        id: uid("bill"),
+        roomId: room.id,
+        buildingName: building.name,
+        roomNo: room.roomNo,
+        floor: room.floor || inferFloor(room.roomNo),
+        address: building.address,
+        tenantName: room.currentTenancy?.tenant || "",
+        tenantPhone: room.currentTenancy?.phone || "",
+        tenantWechatId: room.currentTenancy?.wechatId || "",
+        moveInDate: room.currentTenancy?.moveInDate || "",
+        contractEndDate: room.currentTenancy?.contractEndDate || "",
+        period: currentPeriodFilter,
+        meterDate: form.elements.meterDate.value,
+        dueDate: dueDateFor(currentPeriodFilter, building.dueDay || 5),
+        rent: currentRent(room),
+        waterPrev,
+        waterCurrent,
+        waterPrice: building.waterPrice,
+        electricPrev,
+        electricCurrent,
+        electricPrice: building.electricPrice,
+        customFees: [],
+        status: "unpaid",
+        paidAt: "",
+        note: `付款时请备注：${room.floor ? `${room.floor}层` : ""}${room.roomNo} + ${Number(currentPeriodFilter.split("-")[1])}月房租。`,
+        createdAt: new Date().toISOString()
+      };
       try {
-        await submitRoomRequest("meter_reading", roomId, {
-          tenantName: room.currentTenancy?.tenant || "",
-          waterPrev,
-          waterCurrent,
-          electricPrev,
-          electricCurrent,
-          meterDate: form.elements.meterDate.value
-        }, null, currentPeriodFilter);
+        await submitDirectOperation("meter_reading", roomId, { bill }, currentPeriodFilter);
+        closeModal();
+        renderView();
+        updateCloudStatus(true, `本月水电读数已保存 · ${new Date().toLocaleTimeString("zh-CN", { hour12: false })}`);
+        toast("水电读数已保存，本月账单已生成。");
       } catch (error) {
         console.error(error);
-        toast(`提交失败：${error.message || "请稍后重试"}`);
+        toast(`保存失败：${error.message || "请稍后重试"}`);
       }
     }
 
-    function openAdminMoveInRequest(preferredRoomId = "") {
+    function openAdminMoveIn(preferredRoomId = "") {
       if (currentRole !== "admin") return;
       const vacant = state.rooms.filter((room) => room.status === "vacant");
       if (!vacant.length) {
@@ -4057,10 +4137,10 @@
       const defaultRoom = vacant.find((room) => room.id === preferredRoomId) || vacant[0];
       openModal(`
         <div class="modal-head">
-          <div><h2>提交入住申请</h2><p>房东审核通过后，租客才会正式入住</p></div>
+          <div><h2>办理入住</h2><p>管理员登记后将直接写入云端房间与租客资料</p></div>
           <button class="icon-close" onclick="closeModal()" aria-label="关闭">×</button>
         </div>
-        <form onsubmit="submitMoveInRequest(event)">
+        <form onsubmit="saveAdminMoveIn(event)">
           <div class="modal-body">
             <div class="field" style="margin-bottom:15px;">
               <label>空置房间</label>
@@ -4085,14 +4165,15 @@
           </div>
           <div class="modal-foot">
             <button class="btn" type="button" onclick="closeModal()">取消</button>
-            <button class="btn primary" type="submit">提交房东审核</button>
+            <button class="btn primary" type="submit">确认办理入住</button>
           </div>
         </form>
       `, "wide");
     }
 
-    async function submitMoveInRequest(event) {
+    async function saveAdminMoveIn(event) {
       event.preventDefault();
+      if (currentRole !== "admin") return;
       const form = event.target;
       const roomId = form.elements.roomId.value;
       const room = getRoom(roomId);
@@ -4115,10 +4196,14 @@
         note: form.elements.note.value.trim()
       };
       try {
-        await submitRoomRequest("move_in", roomId, payload);
+        await submitDirectOperation("move_in", roomId, { tenancy: payload });
+        closeModal();
+        renderView();
+        updateCloudStatus(true, "入住信息已保存到云端。");
+        toast(`${payload.tenant} 已办理入住。`);
       } catch (error) {
         console.error(error);
-        toast(`提交失败：${error.message || "请稍后重试"}`);
+        toast(`办理入住失败：${error.message || "请稍后重试"}`);
       }
     }
 
@@ -4982,9 +5067,9 @@
             ${room.status === "occupied" ? `
               <button class="btn" onclick="openAdminRoomChangeRequest('${room.id}')">申请换房</button>
               <button class="btn danger" onclick="openAdminMoveOutRequest('${room.id}')">申请退房</button>
-              ${!currentBill ? `<button class="btn primary" onclick="openMeterRequestModal('${room.id}')">提交水电读数</button>` : ""}
+              ${!currentBill ? `<button class="btn primary" onclick="openMeterInputModal('${room.id}')">录入本月水电表</button>` : ""}
             ` : `
-              <button class="btn primary" onclick="openAdminMoveInRequest('${room.id}')">申请办理入住</button>
+              <button class="btn primary" onclick="openAdminMoveIn('${room.id}')">办理入住</button>
             `}
             <button class="btn" onclick="closeModal()">关闭</button>
           ` : room.status === "occupied" ? `
@@ -5908,6 +5993,7 @@
       if (!confirm("确定清空全部楼栋、房间和账单吗？建议先导出备份。此操作不可撤销。")) return;
       state = {
         version: 2,
+        processedDirectRequests: [],
         buildings: [],
         rooms: [],
         bills: [],
