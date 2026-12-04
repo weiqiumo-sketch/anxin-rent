@@ -6035,7 +6035,7 @@
       ctx.textAlign = "left";
     }
 
-    function createBillCanvas(bill) {
+    function createBillCanvasLegacy(bill) {
       const context = billContext(bill);
       const fees = billFees(bill);
       const extraRows = Math.max(0, fees.length - 3);
@@ -6337,6 +6337,300 @@
       ctx.font = `10px ${FONT}`;
       ctx.textAlign = "center";
       drawFitText(ctx, `${state.settings.brandName || "善J出租管理"} · 月 度 账 单 · ${state.settings.footerNote || ""}`, 540, footerY + 82, 720, 10, "400", "#acb2af", FONT);
+      ctx.textAlign = "left";
+
+      ctx.restore();
+      return canvas;
+    }
+
+    function createBillCanvas(bill) {
+      const context = billContext(bill);
+      const fees = billFees(bill);
+      const extraRows = Math.max(0, fees.length - 3);
+      const W = 1080;
+      const H = 1160 + extraRows * 48;
+      const scale = 2;
+      const canvas = document.createElement("canvas");
+      canvas.width = W * scale;
+      canvas.height = H * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(scale, scale);
+      ctx.textBaseline = "alphabetic";
+
+      const forest = "#17473d";
+      const ink = "#202d28";
+      const muted = "#7c8781";
+      const line = "#d9dcd4";
+      const paper = "#fffefb";
+      const gold = "#b49a5d";
+      const accent = "#c65039";
+
+      ctx.fillStyle = "#e9ede8";
+      ctx.fillRect(0, 0, W, H);
+
+      const cardX = 42;
+      const cardY = 42;
+      const cardW = 996;
+      const cardH = H - 84;
+      ctx.save();
+      drawRoundRect(ctx, cardX, cardY, cardW, cardH, 9);
+      ctx.clip();
+      ctx.fillStyle = paper;
+      ctx.fillRect(cardX, cardY, cardW, cardH);
+
+      ctx.fillStyle = "#efe8d6";
+      ctx.fillRect(cardX, cardY, 9, 74);
+      ctx.fillStyle = accent;
+      ctx.fillRect(cardX, cardY + 74, 9, 74);
+      ctx.fillStyle = forest;
+      ctx.fillRect(cardX, cardY + 148, 9, cardH - 148);
+
+      const innerX = 96;
+      const innerRight = 950;
+      const innerW = innerRight - innerX;
+
+      drawRoundRect(ctx, innerX, 76, 46, 46, 8);
+      ctx.fillStyle = "#f3f0e6";
+      ctx.fill();
+      ctx.strokeStyle = "#cfc29e";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = forest;
+      ctx.textAlign = "center";
+      ctx.font = `700 24px ${SERIF}`;
+      ctx.fillText("善", innerX + 23, 106);
+      ctx.textAlign = "left";
+
+      ctx.fillStyle = ink;
+      ctx.font = `700 25px ${SERIF}`;
+      ctx.fillText(state.settings.brandName || "善J出租管理", innerX + 61, 99);
+      ctx.fillStyle = "#9b9f9a";
+      ctx.font = `9px Arial`;
+      ctx.fillText("MONTHLY RENT INVOICE", innerX + 62, 117);
+
+      const statusText = bill.status === "paid" ? "已结清" : "待支付";
+      const statusColor = bill.status === "paid" ? "#2f755a" : accent;
+      drawRoundRect(ctx, innerRight - 96, 78, 96, 36, 6);
+      ctx.fillStyle = "#fffefb";
+      ctx.fill();
+      ctx.strokeStyle = statusColor;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = statusColor;
+      ctx.textAlign = "center";
+      ctx.font = `700 13px ${FONT}`;
+      ctx.fillText(statusText, innerRight - 48, 101);
+      ctx.textAlign = "left";
+
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(innerX, 143);
+      ctx.lineTo(innerRight, 143);
+      ctx.stroke();
+
+      const fullRoom = `${context.floor ? `${context.floor}层 · ` : ""}${context.roomNo}`;
+      ctx.fillStyle = forest;
+      ctx.font = `700 44px ${SERIF}`;
+      ctx.fillText("租金账单", innerX, 203);
+      drawFitText(ctx, context.buildingName || "房屋", innerX, 237, 570, 18, "600", ink, FONT);
+      drawFitText(ctx, `${fullRoom}　·　${context.address || ""}`, innerX, 259, 640, 11, "400", muted, FONT);
+
+      const serial = `${String(bill.period || "").replace("-", "")}-${String(context.roomNo || "ROOM").replace(/[^\w\u4e00-\u9fa5]/g, "")}`;
+      drawTextRight(ctx, "账单编号", innerRight, 175, 10, "400", "#9b9f9a");
+      drawTextRight(ctx, `SJ-${serial}`, innerRight, 194, 14, "650", ink, FONT);
+      drawTextRight(ctx, "费用周期", innerRight, 221, 10, "400", "#9b9f9a");
+      drawTextRight(ctx, periodLabel(bill.period), innerRight, 240, 14, "600", ink, FONT);
+
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(innerX, 272);
+      ctx.lineTo(innerRight, 272);
+      ctx.stroke();
+
+      const infoTop = 286;
+      const infoBottom = 355;
+      const colW = innerW / 3;
+      const info = [
+        { label: "租住人", value: context.tenantName || "未填写", sub: context.tenantPhone || "" },
+        { label: "入住日期", value: context.moveInDate ? dateLabel(context.moveInDate) : "未登记", sub: context.contractEndDate ? `合同至 ${dateLabel(context.contractEndDate)}` : "" },
+        { label: "本期抄表日", value: dateLabel(bill.meterDate), sub: fullRoom }
+      ];
+      info.forEach((item, index) => {
+        const x = innerX + index * colW;
+        ctx.fillStyle = "#969f9a";
+        ctx.font = `10px ${FONT}`;
+        ctx.fillText(item.label, x + 13, infoTop + 24);
+        drawFitText(ctx, item.value, x + 13, infoTop + 48, colW - 28, 16, "650", ink, FONT);
+        if (item.sub) drawFitText(ctx, item.sub, x + 13, infoTop + 64, colW - 28, 9, "400", muted, FONT);
+        if (index > 0) {
+          ctx.strokeStyle = line;
+          ctx.beginPath();
+          ctx.moveTo(x, infoTop + 5);
+          ctx.lineTo(x, infoBottom);
+          ctx.stroke();
+        }
+      });
+      ctx.strokeStyle = line;
+      ctx.beginPath();
+      ctx.moveTo(innerX, infoBottom);
+      ctx.lineTo(innerRight, infoBottom);
+      ctx.stroke();
+
+      const amountY = 382;
+      const amountBottom = 481;
+      ctx.fillStyle = "#f0f5f1";
+      ctx.fillRect(innerX, amountY, innerW, amountBottom - amountY);
+      ctx.strokeStyle = "#d5e2d9";
+      ctx.strokeRect(innerX, amountY, innerW, amountBottom - amountY);
+      ctx.fillStyle = "#67756e";
+      ctx.font = `11px ${FONT}`;
+      ctx.fillText("本期应缴总额", innerX + 22, amountY + 25);
+      ctx.fillStyle = forest;
+      ctx.font = `750 49px Arial`;
+      const amountText = money(billTotal(bill));
+      ctx.fillText("¥", innerX + 21, amountY + 78);
+      ctx.font = `750 49px Arial`;
+      ctx.fillText(amountText, innerX + 48, amountY + 79);
+
+      ctx.fillStyle = "#f8f5eb";
+      ctx.fillRect(innerRight - 200, amountY + 14, 180, 73);
+      ctx.strokeStyle = "#d8caa6";
+      ctx.strokeRect(innerRight - 200, amountY + 14, 180, 73);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#8d7a50";
+      ctx.font = `10px ${FONT}`;
+      ctx.fillText("请于此前完成付款", innerRight - 110, amountY + 38);
+      ctx.fillStyle = forest;
+      ctx.font = `700 20px Arial`;
+      ctx.fillText(dateLabel(bill.dueDate), innerRight - 110, amountY + 67);
+      ctx.textAlign = "left";
+
+      const sectionY = 517;
+      ctx.fillStyle = ink;
+      ctx.font = `700 18px ${FONT}`;
+      ctx.fillText("费用明细", innerX, sectionY);
+      drawTextRight(ctx, `共 ${fees.length} 项`, innerRight, sectionY, 10, "400", "#979f9b");
+
+      const tableY = 536;
+      const tableHeaderH = 34;
+      ctx.fillStyle = forest;
+      ctx.fillRect(innerX, tableY, innerW, tableHeaderH);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `10px ${FONT}`;
+      ctx.fillText("收费项目", innerX + 16, tableY + 22);
+      ctx.fillText("计费说明", innerX + 430, tableY + 22);
+      drawTextRight(ctx, "金额（元）", innerRight - 16, tableY + 22, 10, "500", "#ffffff");
+
+      const rowsY = tableY + tableHeaderH;
+      const rowH = 48;
+      fees.forEach((fee, index) => {
+        const y = rowsY + index * rowH;
+        if (index % 2 === 1) {
+          ctx.fillStyle = "#fafaf7";
+          ctx.fillRect(innerX, y, innerW, rowH);
+        }
+        ctx.strokeStyle = "#e6e8e1";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(innerX, y + rowH);
+        ctx.lineTo(innerRight, y + rowH);
+        ctx.stroke();
+        drawFitText(ctx, fee.name, innerX + 16, y + 30, 270, 15, "650", ink, FONT);
+        if (fee.usage) {
+          ctx.fillStyle = "#99a19d";
+          ctx.font = `9px ${FONT}`;
+          ctx.fillText(fee.usage, innerX + 140, y + 30);
+        }
+        drawFitText(ctx, fee.description || "", innerX + 430, y + 30, 280, 12, "400", "#59665f", FONT);
+        drawTextRight(ctx, money(fee.amount), innerRight - 16, y + 30, 15, "700", ink, FONT);
+      });
+
+      const feeEnd = rowsY + fees.length * rowH;
+      const meterTitleY = feeEnd + 33;
+      ctx.fillStyle = ink;
+      ctx.font = `700 18px ${FONT}`;
+      ctx.fillText("本期水电抄表", innerX, meterTitleY);
+      drawTextRight(ctx, "读数以实际抄表为准", innerRight, meterTitleY, 10, "400", "#979f9b");
+
+      const meterY = meterTitleY + 17;
+      const meterW = (innerW - 14) / 2;
+      const meters = [
+        {
+          title: "水表",
+          english: "WATER METER",
+          usage: `${money(waterUsage(bill), 0)} 吨`,
+          reading: `上月底数 ${money(bill.waterPrev, 0)}　本月读数 ${money(bill.waterCurrent, 0)}`,
+          price: `单价 ¥${money(bill.waterPrice)} / 吨`
+        },
+        {
+          title: "电表",
+          english: "ELECTRICITY METER",
+          usage: `${money(electricUsage(bill), 0)} 度`,
+          reading: `上月底数 ${money(bill.electricPrev, 0)}　本月读数 ${money(bill.electricCurrent, 0)}`,
+          price: `单价 ¥${money(bill.electricPrice)} / 度`
+        }
+      ];
+      meters.forEach((meter, index) => {
+        const x = innerX + index * (meterW + 14);
+        ctx.fillStyle = "#fbfcf8";
+        ctx.fillRect(x, meterY, meterW, 94);
+        ctx.strokeStyle = "#dde2da";
+        ctx.strokeRect(x, meterY, meterW, 94);
+        ctx.fillStyle = ink;
+        ctx.font = `700 14px ${FONT}`;
+        ctx.fillText(meter.title, x + 17, meterY + 25);
+        ctx.fillStyle = "#9aa29e";
+        ctx.font = `8px Arial`;
+        ctx.fillText(meter.english, x + 61, meterY + 24);
+        ctx.fillStyle = forest;
+        ctx.font = `700 20px Arial`;
+        ctx.fillText(meter.usage, x + 17, meterY + 52);
+        ctx.fillStyle = "#65716b";
+        ctx.font = `10px ${FONT}`;
+        drawFitText(ctx, meter.reading, x + 17, meterY + 70, meterW - 34, 10, "400", "#65716b", FONT);
+        ctx.fillStyle = "#8e9893";
+        ctx.font = `9px ${FONT}`;
+        ctx.fillText(meter.price, x + 17, meterY + 85);
+      });
+
+      const noteY = meterY + 112;
+      ctx.fillStyle = "#f6f4ec";
+      ctx.fillRect(innerX, noteY, innerW, 68);
+      ctx.fillStyle = gold;
+      ctx.fillRect(innerX, noteY, 4, 68);
+      ctx.fillStyle = ink;
+      ctx.font = `650 12px ${FONT}`;
+      drawFitText(ctx, bill.note || `付款时请备注：${fullRoom} + 房租。`, innerX + 18, noteY + 27, innerW - 36, 12, "650", ink, FONT);
+      ctx.fillStyle = muted;
+      ctx.font = `10px ${FONT}`;
+      drawFitText(ctx, state.settings.billNote || "如对账单有疑问，请于付款前联系房东确认。", innerX + 18, noteY + 48, innerW - 36, 10, "400", muted, FONT);
+
+      const footerLineY = noteY + 92;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(innerX, footerLineY);
+      ctx.lineTo(innerRight, footerLineY);
+      ctx.stroke();
+
+      const footerY = footerLineY + 28;
+      ctx.fillStyle = ink;
+      ctx.font = `650 12px ${FONT}`;
+      ctx.fillText("收款信息", innerX, footerY);
+      ctx.fillStyle = muted;
+      ctx.font = `10px ${FONT}`;
+      drawFitText(ctx, state.settings.paymentInfo || "", innerX, footerY + 19, 530, 10, "400", muted, FONT);
+
+      drawTextRight(ctx, "房东确认", innerRight, footerY, 10, "400", "#969f9a");
+      drawTextRight(ctx, state.settings.landlordName || "", innerRight, footerY + 24, 18, "700", ink, SERIF);
+      drawTextRight(ctx, dateLabel(bill.createdAt?.slice(0, 10) || currentDateString()), innerRight, footerY + 42, 10, "400", "#969f9a");
+
+      ctx.fillStyle = "#abb1ad";
+      ctx.font = `9px ${FONT}`;
+      ctx.textAlign = "center";
+      drawFitText(ctx, `${state.settings.brandName || "善J出租管理"} · 月 度 账 单 · ${state.settings.footerNote || "本账单由系统生成，金额以实际核验为准"}`, 540, footerY + 73, 700, 9, "400", "#abb1ad", FONT);
       ctx.textAlign = "left";
 
       ctx.restore();
